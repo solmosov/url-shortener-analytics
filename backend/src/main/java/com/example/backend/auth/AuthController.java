@@ -1,8 +1,10 @@
 package com.example.backend.auth;
 
 import com.example.backend.auth.dto.request.LoginRequest;
+import com.example.backend.auth.dto.request.RegisterRequest;
 import com.example.backend.auth.dto.response.AuthResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,5 +23,12 @@ public class AuthController {
             @RequestBody LoginRequest request
     ){
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("register")
+    public ResponseEntity<AuthResponse> register(
+            @RequestBody RegisterRequest request
+    ){
+        return ResponseEntity.ok(authService.register(request));
     }
 }
