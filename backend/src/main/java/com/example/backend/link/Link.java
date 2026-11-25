@@ -26,7 +26,7 @@ public class Link extends BaseEntity {
     @Column(name = "original_url", nullable = false)
     private String originalUrl;
 
-    @Column(name = "short_code", nullable = false)
+    @Column(name = "short_code", unique = true, nullable = false)
     private String shortCode;
 
     @Column(name = "expires_at")

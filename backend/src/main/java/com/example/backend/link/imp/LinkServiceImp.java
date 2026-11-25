@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,7 +39,7 @@ public class LinkServiceImp implements LinkService {
         Link newLink = Link.builder()
                 .user(userRepo.getReferenceById(authUserId))
                 .originalUrl(request.originalUrl())
-                .shortCode("asklj12390u123") // TODO generate short code
+                .shortCode(genUniqueCode())
                 .expiresAt(request.expiresAt())
                 .isActive(true)
                 .totalClick(0)
@@ -61,8 +62,26 @@ public class LinkServiceImp implements LinkService {
         linkRepo.save(link);
     }
 
-    private Link findByOwner(UUID id){
+    private Link findByOwner(UUID id) {
         return linkRepo.findByIdAndUserId(id, SecurityUtil.getCurrentUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private String genUniqueCode() {
+        String alphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        SecureRandom random = new SecureRandom();
+
+        String code;
+
+        do {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 8; i++) {
+                sb.append(alphabet.charAt(random.nextInt(alphabet.length())));
+            }
+
+            code = sb.toString();
+        } while (linkRepo.findByShortCode(code).isPresent());
+
+        return code;
     }
 }
