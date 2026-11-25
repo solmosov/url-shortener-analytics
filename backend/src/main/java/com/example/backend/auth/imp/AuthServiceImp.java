@@ -16,6 +16,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -53,6 +54,7 @@ public class AuthServiceImp implements AuthService {
                 .build();
     }
 
+    @Transactional
     @Override
     public AuthResponse register(RegisterRequest request) {
 
@@ -66,8 +68,11 @@ public class AuthServiceImp implements AuthService {
                 .roles(List.of(defaultRole))
                 .build();
 
+        userRepo.save(newUser);
+
         String tokenType = "Bearer";
         String accessToken = jwtService.generateAccessToken(newUser.getUsername());
+
 
         return AuthResponse.builder()
                 .tokenType(tokenType)
