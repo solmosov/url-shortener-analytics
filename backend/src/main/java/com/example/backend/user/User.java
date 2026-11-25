@@ -23,7 +23,7 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "full_name", length = 80)
     private String fullName;
 
-    @Column(name = "username", length = 80)
+    @Column(name = "username", unique = true, length = 80)
     private String username;
 
     @Column(name = "password")
