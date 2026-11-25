@@ -3,7 +3,7 @@ spring:
     name: backend
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/url_shortener_analytics_db
+    url: jdbc:postgresql://localhost:5434/url_shortener_analytics_db
     username: postgres
     password: secret
     driver-class-name: org.postgresql.Driver

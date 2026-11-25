@@ -36,6 +36,6 @@ public class Link extends BaseEntity {
     private boolean isActive = true;
 
     @Builder.Default
-    @Column(name = "short_code", nullable = false)
+    @Column(name = "total_click", nullable = false)
     private int totalClick = 0;
 }
