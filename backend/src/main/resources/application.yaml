@@ -12,10 +12,10 @@ spring:
       ddl-auto: update
     show-sql: true
 
-
-app:
   jackson:
     property-naming-strategy: SNAKE_CASE
+
+app:
 
   security:
     jwt:
