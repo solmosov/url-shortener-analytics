@@ -48,7 +48,7 @@ public class AuthServiceImp implements AuthService {
         }
 
         String tokenType = "Bearer";
-        String accessToken = jwtService.generateAccessToken(user.getUsername());
+        String accessToken = jwtService.generateAccessToken(user.getId(), user.getUsername());
 
         return AuthResponse.builder()
                 .tokenType(tokenType)
@@ -70,10 +70,10 @@ public class AuthServiceImp implements AuthService {
                 .roles(List.of(defaultRole))
                 .build();
 
-        userRepo.save(newUser);
+        var savedUser = userRepo.save(newUser);
 
         String tokenType = "Bearer";
-        String accessToken = jwtService.generateAccessToken(newUser.getUsername());
+        String accessToken = jwtService.generateAccessToken(savedUser.getId(), savedUser.getUsername());
 
 
         return AuthResponse.builder()
