@@ -3,6 +3,7 @@ package com.example.backend.auth.imp;
 import com.example.backend.auth.AuthService;
 import com.example.backend.auth.dto.request.LoginRequest;
 import com.example.backend.auth.dto.response.AuthResponse;
+import com.example.backend.security.jwt.JwtService;
 import com.example.backend.user.User;
 import com.example.backend.user.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +19,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class AuthServiceImp implements AuthService {
 
-    private final UserRepository userRepository;
     private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     @Override
     public AuthResponse login(LoginRequest request) {
@@ -37,7 +38,7 @@ public class AuthServiceImp implements AuthService {
         }
 
         String tokenType = "Bearer";
-        String accessToken = "generated-token";
+        String accessToken = jwtService.generateAccessToken(user.getUsername());
 
         return AuthResponse.builder()
                 .tokenType(tokenType)
