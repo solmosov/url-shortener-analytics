@@ -14,6 +14,9 @@ spring:
 
 
 app:
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
