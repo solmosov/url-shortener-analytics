@@ -1,7 +1,10 @@
 package com.example.backend.redirect;
 
-import com.example.backend.link.ClickRecorder;
+import com.example.backend.click.ClickRecorder;
+import com.example.backend.click.dto.internal.ClickContext;
+import com.example.backend.click.dto.response.ResolvedLink;
 import com.example.backend.link.LinkService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,14 +22,16 @@ public class RedirectController {
     private final ClickRecorder clickRecorder;
 
     @GetMapping("/{code:[a-zA-Z0-9]{6,16}}")
-    public ResponseEntity<Void> redirect(@PathVariable("code") String code) {
-        return linkService.resolve(code)
-                .map(url -> {
-                    clickRecorder.record(code);
-                    return ResponseEntity.status(HttpStatus.FOUND)
-                            .location(URI.create(url))
-                            .<Void>build();
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<Void> redirect(@PathVariable("code") String code, HttpServletRequest request) {
+        ResolvedLink link = linkService.resolve(code);
+
+        if (link == null || link.isExpired()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        clickRecorder.record(link.id(), ClickContext.from(request));
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(link.url()))
+                .build();
     }
 }

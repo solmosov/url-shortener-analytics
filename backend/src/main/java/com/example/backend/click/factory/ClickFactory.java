@@ -1,0 +1,102 @@
+package com.example.backend.click.factory;
+
+import com.example.backend.click.Click;
+import com.example.backend.click.ClickBrowser;
+import com.example.backend.click.DeviceType;
+import com.example.backend.click.dto.internal.ClickContext;
+import com.example.backend.click.hash.Hasher;
+import com.example.backend.link.Link;
+import lombok.RequiredArgsConstructor;
+import nl.basjes.parse.useragent.UserAgent;
+import nl.basjes.parse.useragent.UserAgentAnalyzer;
+import org.springframework.stereotype.Component;
+
+import java.net.URI;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+
+@Component
+@RequiredArgsConstructor
+public class ClickFactory {
+
+    private final UserAgentAnalyzer analyzer;
+    private final Hasher hasher;
+
+    public Click create(Link link, ClickContext ctx) {
+        String ip = ctx.ip() == null ? "unknown" : ctx.ip();
+        String userAgent = ctx.userAgent() == null ? "" : ctx.userAgent();
+
+        UserAgent parsed = analyzer.parse(userAgent);
+        String deviceClass = parsed.getValue(UserAgent.DEVICE_CLASS);
+        boolean bot = isBot(deviceClass);
+
+        return Click.builder()
+                .link(link)
+                .clickedAt(Instant.now())
+                .ipHash(hasher.hash(ip))
+                .visitorHash(hasher.hash(ip + "|" + userAgent + "|" + LocalDate.now(ZoneOffset.UTC)))
+                .deviceType(bot ? DeviceType.BOT : deviceType(deviceClass))
+                .browser(browser(parsed.getValue(UserAgent.AGENT_NAME)))
+                .browserVersion(parsed.getValue(UserAgent.AGENT_VERSION_MAJOR))
+                .referrerUrl(blankToNull(ctx.referrer()))
+                .referrerDomain(domain(ctx.referrer()))
+                .userAgent(blankToNull(userAgent))
+                .isBot(bot)
+                .build();
+    }
+
+
+    private boolean isBot(String deviceClass) {
+        return deviceClass != null && (deviceClass.startsWith("Robot") || deviceClass.equals("Hacker"));
+    }
+
+    private DeviceType deviceType(String deviceClass) {
+        if (deviceClass == null) {
+            return DeviceType.OTHER;
+        }
+
+        return switch (deviceClass) {
+            case "Desktop" -> DeviceType.DESKTOP;
+            case "Phone", "Mobile" -> DeviceType.MOBILE;
+            case "Tablet" -> DeviceType.TABLET;
+            case "Tv", "Set-top box" -> DeviceType.TV;
+            default -> DeviceType.OTHER;
+        };
+    }
+
+    private ClickBrowser browser(String agentName) {
+        if (agentName == null) {
+            return ClickBrowser.OTHER;
+        }
+
+        String name = agentName.toLowerCase();
+        if (name.contains("edge")) return ClickBrowser.EDGE;
+        if (name.contains("opera")) return ClickBrowser.OPERA;
+        if (name.contains("samsung")) return ClickBrowser.SAMSUNG;
+        if (name.contains("yandex")) return ClickBrowser.YANDEX;
+        if (name.contains("telegram")) return ClickBrowser.TELEGRAM;
+        if (name.contains("chrome")) return ClickBrowser.CHROME;
+        if (name.contains("firefox")) return ClickBrowser.FIREFOX;
+        if (name.contains("safari")) return ClickBrowser.SAFARI;
+        return ClickBrowser.OTHER;
+    }
+
+
+    private String domain(String referrer) {
+        if (referrer == null || referrer.isBlank()) {
+            return null;
+        }
+
+        try {
+            return URI.create(referrer).getHost();
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
+    }
+
+}

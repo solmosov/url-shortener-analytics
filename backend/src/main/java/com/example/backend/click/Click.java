@@ -32,9 +32,11 @@ public class Click extends BaseEntity {
     @Column(name = "ip_hash", length = 80, nullable = false)
     private String ipHash;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "device_type", length = 40, nullable = false)
     private DeviceType deviceType;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "browser", length = 40, nullable = false)
     private ClickBrowser browser;
 

@@ -1,8 +1,10 @@
 package com.example.backend.click;
 
 public enum DeviceType {
-    MOBILE,
     DESKTOP,
+    MOBILE,
     TABLET,
-    BOT
+    TV,
+    BOT,
+    OTHER
 }

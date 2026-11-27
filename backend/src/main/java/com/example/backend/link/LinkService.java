@@ -1,11 +1,10 @@
 package com.example.backend.link;
 
+import com.example.backend.click.dto.response.ResolvedLink;
 import com.example.backend.link.dto.request.CreateLinkRequest;
 import com.example.backend.link.dto.response.LinkResponse;
-import io.micrometer.observation.ObservationFilter;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface LinkService {
@@ -17,5 +16,5 @@ public interface LinkService {
 
     void delete(UUID id);
 
-    Optional<String> resolve(String code);
+    ResolvedLink resolve(String code);
 }

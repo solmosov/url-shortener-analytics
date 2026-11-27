@@ -5,5 +5,9 @@ public enum ClickBrowser {
     SAFARI,
     FIREFOX,
     EDGE,
+    OPERA,
+    SAMSUNG,
+    YANDEX,
+    TELEGRAM,
     OTHER
 }

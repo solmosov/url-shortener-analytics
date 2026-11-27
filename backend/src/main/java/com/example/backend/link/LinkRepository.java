@@ -15,6 +15,6 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
 
     @Modifying
     @Transactional
-    @Query("update Link s set s.totalClick = s.totalClick + 1 where s.shortCode = :code")
-    void incrementClickByCode(@Param("code") String code);
+    @Query("update Link s set s.totalClick = s.totalClick + 1 where s.id = :id")
+    void incrementClicks(@Param("id") UUID id);
 }

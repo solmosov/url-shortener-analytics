@@ -1,0 +1,14 @@
+package com.example.backend.click.dto.response;
+
+import java.time.Instant;
+import java.util.UUID;
+
+public record ResolvedLink(
+        UUID id,
+        String url,
+        Instant expiresAt
+) {
+    public boolean isExpired(){
+        return expiresAt != null && expiresAt.isAfter(Instant.now());
+    }
+}

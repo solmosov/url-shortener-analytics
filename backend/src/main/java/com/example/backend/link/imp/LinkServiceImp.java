@@ -1,5 +1,6 @@
 package com.example.backend.link.imp;
 
+import com.example.backend.click.dto.response.ResolvedLink;
 import com.example.backend.link.Link;
 import com.example.backend.link.LinkRepository;
 import com.example.backend.link.LinkService;
@@ -65,19 +66,11 @@ public class LinkServiceImp implements LinkService {
     }
 
     @Override
-    public Optional<String> resolve(String code) {
+    public ResolvedLink resolve(String code) {
         return linkRepo.findByShortCode(code)
-                .filter(l -> l.getExpiresAt() == null || l.getExpiresAt().isAfter(Instant.now()))
-                .map(l -> {
-                    recordClick(l.getId());
-                    return l.getOriginalUrl();
-                });
+                .map(l -> new ResolvedLink(l.getId(), l.getOriginalUrl(), l.getExpiresAt()))
+                .orElse(null);
     }
-
-    private void recordClick(UUID id) {
-
-    }
-
     private Link findByOwner(UUID id) {
         return linkRepo.findByIdAndUserId(id, SecurityUtil.getCurrentUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
