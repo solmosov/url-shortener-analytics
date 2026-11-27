@@ -81,4 +81,10 @@ public class JwtFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return "GET".equals(request.getMethod())
+                && request.getRequestURI().matches("/[a-zA-Z0-9]{6,16}");
+    }
 }

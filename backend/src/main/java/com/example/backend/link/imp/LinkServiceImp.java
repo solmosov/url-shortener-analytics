@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -60,6 +62,20 @@ public class LinkServiceImp implements LinkService {
         var link = findByOwner(id);
         link.setActive(false);
         linkRepo.save(link);
+    }
+
+    @Override
+    public Optional<String> resolve(String code) {
+        return linkRepo.findByShortCode(code)
+                .filter(l -> l.getExpiresAt() == null || l.getExpiresAt().isAfter(Instant.now()))
+                .map(l -> {
+                    recordClick(l.getId());
+                    return l.getOriginalUrl();
+                });
+    }
+
+    private void recordClick(UUID id) {
+
     }
 
     private Link findByOwner(UUID id) {
