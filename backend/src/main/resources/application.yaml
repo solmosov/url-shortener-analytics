@@ -16,11 +16,20 @@ spring:
     property-naming-strategy: SNAKE_CASE
 
 app:
-
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
       access-token-expiration: 86400000
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger
+    operation-sorter: method
+    tags-sorter: alpha
 
 server:
   port: 8080

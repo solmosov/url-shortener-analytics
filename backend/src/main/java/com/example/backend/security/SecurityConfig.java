@@ -31,7 +31,11 @@ public class SecurityConfig {
     private static final List<String> PUBLIC_URLS = List.of(
             "/api/v1/auth/login",
             "/api/v1/auth/register",
-            "/api/v1/auth/refresh"
+            "/api/v1/auth/refresh",
+            "/swagger-ui.html",
+            "/swagger-ui/**",
+            "/v3/api-docs/**",
+            "/api-docs/**"
     );
     private static final String SHORT_CODE_PATH = "/{code:[a-zA-Z0-9]{6,16}}";
 
