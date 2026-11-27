@@ -4,6 +4,7 @@ import com.example.backend.link.dto.request.CreateLinkRequest;
 import com.example.backend.link.dto.response.LinkResponse;
 import com.example.backend.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +27,9 @@ public class LinkController {
     public ResponseEntity<LinkResponse> create(
             @RequestBody CreateLinkRequest request
     ){
-        return ResponseEntity.ok(linkService.create(request));
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(linkService.create(request));
     }
 
     @GetMapping("{id}")
