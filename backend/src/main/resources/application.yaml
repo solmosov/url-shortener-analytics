@@ -3,9 +3,9 @@ spring:
     name: backend
 
   datasource:
-    url: jdbc:postgresql://localhost:5434/url_shortener_analytics_db
-    username: postgres
-    password: secret
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -16,12 +16,12 @@ spring:
     property-naming-strategy: SNAKE_CASE
 
 app:
-  base-url: http://localhost:8080
+  base-url: ${APP_BASE_URL}
   click:
     hash-secret: ${CLICK_HASH_SECRET}
   security:
     jwt:
-      secret-key: ${JWT_SECRET_KEY}
+      secret-key: ${JWT_SECRET}
       access-token-expiration: 86400000
 
 springdoc:
@@ -35,5 +35,5 @@ springdoc:
     tags-sorter: alpha
 
 server:
-  port: 8080
-  forward-headers-strategy: native
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:native}
