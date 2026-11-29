@@ -6,9 +6,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => localStorage.getItem("auth") === "true"
   );
 
-  const login = () => {
-
+  const login = (token?: string) => {
     localStorage.setItem("auth", "true");
+    if (token) {
+      localStorage.setItem("token", token);
+    }
     setIsAuth(true);
   };
 

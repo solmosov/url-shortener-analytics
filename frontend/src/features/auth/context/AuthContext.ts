@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 type AuthContextType = {
   isAuth: boolean;
-  login: () => void;
+  login: (token?: string) => void;
   logout: () => void;
 };
 
