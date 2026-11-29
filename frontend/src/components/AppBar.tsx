@@ -12,6 +12,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import * as React from "react";
+import useAuth from "../features/auth/hooks/useAuth";
 
 interface PrimaryAppBarProps {
   onMenuClick: () => void;
@@ -24,6 +25,8 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
 
   const isMenuOpen = Boolean(anchorEl);
   const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
+
+  const { logout } = useAuth();
 
   const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -40,6 +43,11 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
 
   const handleMobileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setMobileMoreAnchorEl(event.currentTarget);
+  };
+
+  const handleLogout = () => {
+    logout();
+    handleMenuClose();
   };
 
   const menuId = "primary-search-account-menu";
@@ -59,8 +67,8 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
       open={isMenuOpen}
       onClose={handleMenuClose}
     >
-      <MenuItem onClick={handleMenuClose}>Profile</MenuItem>
-      <MenuItem onClick={handleMenuClose}>My account</MenuItem>
+      <MenuItem onClick={handleMenuClose}>Settings</MenuItem>
+      <MenuItem onClick={handleLogout}>Logout</MenuItem>
     </Menu>
   );
 
@@ -81,7 +89,7 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
       open={isMobileMenuOpen}
       onClose={handleMobileMenuClose}
     >
-      <MenuItem>
+      {/*<MenuItem>
         <IconButton
           size="large"
           aria-label="show 4 new mails"
@@ -105,7 +113,7 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
           </Badge>
         </IconButton>
         <p>Notifications</p>
-      </MenuItem>
+      </MenuItem>*/}
       <MenuItem onClick={handleProfileMenuOpen}>
         <IconButton
           size="large"
@@ -147,7 +155,7 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
-            <IconButton
+            {/*<IconButton
               size="large"
               aria-label="show 4 new mails"
               color="inherit"
@@ -164,7 +172,7 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
               <Badge badgeContent={17} color="error">
                 <NotificationsIcon />
               </Badge>
-            </IconButton>
+            </IconButton>*/}
             <IconButton
               size="large"
               edge="end"
