@@ -4,6 +4,8 @@ import { Alert, Box, Button, CircularProgress, Container, Link, Paper, Stack, Te
 import { Link as RouterLink, useNavigate } from "react-router";
 
 type ApiResponse = {
+  token_type: string;
+  access_token: string;
   message?: string;
 };
 
@@ -11,15 +13,15 @@ const apiBaseUrl = import.meta.env.VITE_API_URL ?? "";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [success, setSuccess] = useState("");
   const registerMutation = useMutation({
-    mutationFn: async (details: { name: string; email: string; password: string }) => {
-      const response = await fetch(`${apiBaseUrl}/auth/register`, {
+    mutationFn: async (details: { full_name: string; username: string; password: string }) => {
+      const response = await fetch(`${apiBaseUrl}/api/v1/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(details),
@@ -31,8 +33,8 @@ export default function RegisterPage() {
       }
       return data;
     },
-    onSuccess: (data) => {
-      setSuccess(data.message || "Your account was created. You can now sign in.");
+    onSuccess: () => {
+      setSuccess(`Account created. You can now sign in as ${username}.`);
       window.setTimeout(() => navigate("/auth", { replace: true }), 1200);
     },
   });
@@ -47,7 +49,7 @@ export default function RegisterPage() {
       return;
     }
 
-    registerMutation.mutate({ name, email, password });
+    registerMutation.mutate({ full_name: fullName, username, password });
   }
 
   return (
@@ -71,19 +73,18 @@ export default function RegisterPage() {
             )}
             {success && <Alert severity="success">{success}</Alert>}
             <TextField
-              label="Name"
+              label="Full name"
               autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
               required
               fullWidth
             />
             <TextField
-              label="Email address"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              label="Username"
+              autoComplete="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
               required
               fullWidth
             />

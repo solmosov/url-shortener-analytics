@@ -5,8 +5,8 @@ import { Link as RouterLink, useNavigate } from "react-router";
 import useAuth from "../../hooks/useAuth";
 
 type ApiResponse = {
-  token?: string;
-  accessToken?: string;
+  token_type: string;
+  access_token: string;
   message?: string;
 };
 
@@ -19,7 +19,7 @@ export default function FormLogin() {
   const [password, setPassword] = useState("");
   const loginMutation = useMutation({
     mutationFn: async (credentials: { username: string; password: string }) => {
-      const response = await fetch(`${apiBaseUrl}/auth/login`, {
+      const response = await fetch(`${apiBaseUrl}/api/v1/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
@@ -32,7 +32,7 @@ export default function FormLogin() {
       return data;
     },
     onSuccess: (data) => {
-      login(data.token ?? data.accessToken);
+      login(data.access_token);
       navigate("/", { replace: true });
     },
   });

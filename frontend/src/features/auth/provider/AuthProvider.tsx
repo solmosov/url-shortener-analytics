@@ -16,6 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     localStorage.removeItem("auth");
+    localStorage.removeItem("token");
     setIsAuth(false);
   };
 
