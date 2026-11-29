@@ -1,11 +1,14 @@
 import { Route, Routes } from "react-router";
+import "./App.css";
 import AuthGate from "./features/auth/AuthGate";
 import AuthLayout from "./layouts/AuthLayout";
+import DashboardLayout from "./layouts/DashboardLayout";
 import LoginPage from "./pages/auth/login-page";
 import RegisterPage from "./pages/auth/register-page";
+import AnalyticsPage from "./pages/dashboard/analytics";
 import HomePage from "./pages/dashboard/home";
-import DashboardLayout from "./layouts/DashboardLayout";
-import "./App.css";
+import QrCodesPage from "./pages/dashboard/links";
+import LinksPage from "./pages/dashboard/qrCodes";
 
 
 export default function App() {
@@ -21,6 +24,9 @@ export default function App() {
       <Route element={<AuthGate />}>
         <Route element={<DashboardLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="/links" element={<LinksPage />} />
+          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/qr-codes" element={<QrCodesPage />} />
         </Route>
       </Route>
     </Routes>
