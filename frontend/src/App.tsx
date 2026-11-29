@@ -4,6 +4,9 @@ import AuthLayout from "./layouts/AuthLayout";
 import LoginPage from "./pages/auth/login-page";
 import RegisterPage from "./pages/auth/register-page";
 import HomePage from "./pages/dashboard/home";
+import DashboardLayout from "./layouts/DashboardLayout";
+import "./App.css";
+
 
 export default function App() {
   return (
@@ -16,7 +19,9 @@ export default function App() {
 
       {/* Protected */}
       <Route element={<AuthGate />}>
-        <Route index element={<HomePage />} />
+        <Route element={<DashboardLayout />}>
+          <Route index element={<HomePage />} />
+        </Route>
       </Route>
     </Routes>
   )
