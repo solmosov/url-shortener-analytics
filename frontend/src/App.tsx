@@ -9,6 +9,7 @@ import AnalyticsPage from "./pages/dashboard/analytics";
 import HomePage from "./pages/dashboard/home";
 import QrCodesPage from "./pages/dashboard/links";
 import LinksPage from "./pages/dashboard/qrCodes";
+import SettingsPage from "./pages/dashboard/settings";
 
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/links" element={<LinksPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/qr-codes" element={<QrCodesPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
     </Routes>
