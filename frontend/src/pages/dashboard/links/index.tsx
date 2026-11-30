@@ -1,5 +1,7 @@
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import Pagination from '@/components/pagination';
+import { DeleteOutlined } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -23,8 +25,6 @@ import {
   useLinksQuery,
 } from '../../../features/links/api/links';
 import usePagination from '../../../hooks/usePagination';
-import { DeleteOutlined } from '@mui/icons-material';
-import Pagination from '@/components/pagination';
 
 function formatDate(value?: string) {
   if (!value) return '—';
@@ -36,7 +36,7 @@ function formatDate(value?: string) {
 }
 
 export default function LinksPage() {
-  const { page, size, setPage, setSize, params } = usePagination({ initialSize: 10 });
+  const { page, setPage, setSize, params } = usePagination({ initialSize: 10 });
   const { data, isPending, isFetching, error } = useLinksQuery(params);
   const deleteLink = useDeleteLinkMutation();
   const [copiedId, setCopiedId] = useState<string | null>(null);

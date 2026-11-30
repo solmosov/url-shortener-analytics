@@ -1,4 +1,3 @@
-import LinkInsights from '@/components/analytics/LinkInsights';
 import Panel from '@/components/analytics/Panel';
 import RankedList from '@/components/analytics/RankedList';
 import WorldMap from '@/components/analytics/WorldMap';
@@ -13,7 +12,6 @@ import {
   referrers,
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
-import { useLinksQuery } from '@/features/links/api/links';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -32,11 +30,11 @@ const visitorsColor = '#9c27b0';
 const hourLabels = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`);
 
 export default function AnalyticsPage() {
-  const { data, error } = useLinksQuery();
+  // const { data, error } = useLinksQuery();
   const { data: totals, error: totalsError } = useAnalyticsTotalsQuery();
   const [range, setRange] = useState<Range>(30);
 
-  const links = useMemo(() => data ?? [], [data]);
+  // const links = useMemo(() => data ?? [], [data]);
 
   const series = useMemo(() => dailyClicks.slice(-range), [range]);
   const sortedCountries = useMemo(
@@ -50,7 +48,8 @@ export default function AnalyticsPage() {
         Analytics
       </Typography>
 
-      {(error || totalsError) && <Alert severity="error">{(error ?? totalsError)?.message}</Alert>}
+      {/* {(error || totalsError) && <Alert severity="error">{(error ?? totalsError)?.message}</Alert>} */}
+      {(totalsError) && <Alert severity="error">{(totalsError)?.message}</Alert>}
 
       <Box
         sx={{
@@ -155,8 +154,8 @@ export default function AnalyticsPage() {
         </Panel>
       </Box>
 
-      <Typography variant="h6">Link insights</Typography>
-      <LinkInsights links={links} />
+      {/* <Typography variant="h6">Link insights</Typography> */}
+      {/* <LinkInsights links={links} /> */}
     </Box>
   );
 }
