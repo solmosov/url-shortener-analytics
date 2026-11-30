@@ -7,8 +7,8 @@ import LoginPage from "./pages/auth/login-page";
 import RegisterPage from "./pages/auth/register-page";
 import AnalyticsPage from "./pages/dashboard/analytics";
 import HomePage from "./pages/dashboard/home";
-import QrCodesPage from "./pages/dashboard/links";
-import LinksPage from "./pages/dashboard/qrCodes";
+import LinksPage from "./pages/dashboard/links";
+import QrCodesPage from "./pages/dashboard/qrCodes";
 import SettingsPage from "./pages/dashboard/settings";
 
 

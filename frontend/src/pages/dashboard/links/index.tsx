@@ -1,5 +1,5 @@
 
-export default function QrCodesPage() {
+export default function LinksPage() {
   return (
     <div>
 
