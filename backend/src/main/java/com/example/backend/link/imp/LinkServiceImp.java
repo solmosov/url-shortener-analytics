@@ -10,6 +10,8 @@ import com.example.backend.link.mapper.LinkMapper;
 import com.example.backend.security.SecurityUtil;
 import com.example.backend.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,10 +31,9 @@ public class LinkServiceImp implements LinkService {
     private final UserRepository userRepo;
 
     @Override
-    public List<LinkResponse> getAll() {
-        return linkRepo.findAll().stream()
-                .map(mapper::toDto)
-                .toList();
+    public Page<LinkResponse> getAll(Pageable pageable) {
+        return linkRepo.findAll(pageable)
+                .map(mapper::toDto);
     }
 
     @Override

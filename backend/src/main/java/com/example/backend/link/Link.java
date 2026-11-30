@@ -32,6 +32,7 @@ public class Link extends BaseEntity {
     @Column(name = "expires_at")
     private Instant expiresAt;
 
+    @Builder.Default
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 

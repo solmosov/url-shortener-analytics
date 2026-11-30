@@ -2,13 +2,15 @@ package com.example.backend.link;
 
 import com.example.backend.link.dto.request.CreateLinkRequest;
 import com.example.backend.link.dto.response.LinkResponse;
-import com.example.backend.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -19,8 +21,10 @@ public class LinkController {
     private final LinkService linkService;
 
     @GetMapping
-    public ResponseEntity<List<LinkResponse>> getAll(){
-        return ResponseEntity.ok(linkService.getAll());
+    public ResponseEntity<Page<LinkResponse>> getAll(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(linkService.getAll(pageable));
     }
 
     @PostMapping
