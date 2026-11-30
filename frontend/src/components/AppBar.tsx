@@ -130,7 +130,7 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
   );
 
   return (
-    <Box sx={{ flexGrow: 1 }}>
+    <>
       <AppBar
         position="fixed"
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
@@ -201,6 +201,6 @@ export default function PrimaryAppBar({ onMenuClick }: PrimaryAppBarProps) {
       </AppBar>
       {renderMobileMenu}
       {renderMenu}
-    </Box>
+    </>
   );
 }
