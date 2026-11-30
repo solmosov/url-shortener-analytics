@@ -5,3 +5,9 @@ export interface AnalyticsTotals {
   active_links: number;
   inactive_links: number;
 }
+
+export type VisitorsStats = {
+  labels: string[];
+  visitors: number[];
+  unique_visitors: number[];
+};

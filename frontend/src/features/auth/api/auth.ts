@@ -29,13 +29,13 @@ export const authApi = {
     apiRequest<AuthResponse>("/auth/login", { method: "POST", body: payload }),
   register: (payload: RegisterPayload) =>
     apiRequest<AuthResponse>("/auth/register", { method: "POST", body: payload }),
-  me: (token: string) => apiRequest<User>("/users/me", { token }),
+  me: () => apiRequest<User>("/users/me"),
 };
 
 export function useMeQuery(token: string | null) {
   return useQuery({
     queryKey: authKeys.me,
-    queryFn: () => authApi.me(token as string),
+    queryFn: () => authApi.me(),
     enabled: !!token,
     retry: false,
   });

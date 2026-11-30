@@ -1,3 +1,5 @@
+import { tokenStorage } from "./tokenStorage";
+
 export const baseUrl = import.meta.env.VITE_API_URL ?? "";
 
 export class ApiError extends Error {
@@ -12,21 +14,28 @@ export class ApiError extends Error {
   }
 }
 
+function getTimezone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
 type RequestOptions = Omit<RequestInit, "body" | "headers"> & {
   body?: unknown;
   headers?: Record<string, string>;
-  token?: string | null;
+  auth?: boolean;
 };
 
 export async function apiRequest<T>(
   path: string,
-  { body, token, headers, ...init }: RequestOptions = {},
+  { body, auth = true, headers, ...init }: RequestOptions = {},
 ): Promise<T> {
+  const token = auth ? tokenStorage.get() : null;
+
   const response = await fetch(`${baseUrl}/api/v1${path}`, {
     ...init,
     headers: {
       ...(body !== undefined && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
+      "X-Timezone": getTimezone(),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,

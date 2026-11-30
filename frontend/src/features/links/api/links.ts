@@ -22,12 +22,12 @@ export const linkKeys = {
 };
 
 export const linksApi = {
-  getAll: (token: string | null) => apiRequest<Link[]>("/links", { token }),
-  getById: (id: string, token: string | null) => apiRequest<Link>(`/links/${id}`, { token }),
-  create: (payload: CreateLinkPayload, token: string | null) =>
-    apiRequest<Link>("/links", { method: "POST", body: payload, token }),
-  remove: (id: string, token: string | null) =>
-    apiRequest<void>(`/links/${id}`, { method: "DELETE", token }),
+  getAll: () => apiRequest<Link[]>("/links"),
+  getById: (id: string) => apiRequest<Link>(`/links/${id}`),
+  create: (payload: CreateLinkPayload) =>
+    apiRequest<Link>("/links", { method: "POST", body: payload }),
+  remove: (id: string) =>
+    apiRequest<void>(`/links/${id}`, { method: "DELETE" }),
 };
 
 export function buildShortUrl(shortCode: string) {
@@ -40,7 +40,7 @@ export function useLinksQuery() {
 
   return useQuery({
     queryKey: linkKeys.all,
-    queryFn: () => linksApi.getAll(token),
+    queryFn: () => linksApi.getAll(),
     enabled: !!token,
   });
 }
@@ -50,27 +50,25 @@ export function useLinkQuery(id: string) {
 
   return useQuery({
     queryKey: linkKeys.detail(id),
-    queryFn: () => linksApi.getById(id, token),
+    queryFn: () => linksApi.getById(id),
     enabled: !!token && !!id,
   });
 }
 
 export function useCreateLinkMutation() {
-  const { token } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: CreateLinkPayload) => linksApi.create(payload, token),
+    mutationFn: (payload: CreateLinkPayload) => linksApi.create(payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: linkKeys.all }),
   });
 }
 
 export function useDeleteLinkMutation() {
-  const { token } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => linksApi.remove(id, token),
+    mutationFn: (id: string) => linksApi.remove(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: linkKeys.all }),
   });
 }
