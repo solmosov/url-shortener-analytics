@@ -1,8 +1,155 @@
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CheckIcon from '@mui/icons-material/Check';
+import DownloadIcon from '@mui/icons-material/Download';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CircularProgress from '@mui/material/CircularProgress';
+import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import { QRCodeCanvas } from 'qrcode.react';
+import { useState } from 'react';
+import { buildShortUrl, useLinksQuery } from '../../../features/links/api/links';
 
 export default function QrCodesPage() {
-  return (
-    <div>
+  const { data: links, isPending, error } = useLinksQuery();
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-    </div>
+  const handleCopy = (id: string, shortCode: string) => {
+    navigator.clipboard.writeText(buildShortUrl(shortCode));
+    setCopiedId(id);
+    setTimeout(() => setCopiedId((current) => (current === id ? null : current)), 1500);
+  };
+
+  const handleDownload = (id: string, shortCode: string) => {
+    const canvas = document.getElementById(`qr-${id}`) as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const anchor = document.createElement('a');
+    anchor.href = canvas.toDataURL('image/png');
+    anchor.download = `qr-${shortCode}.png`;
+    anchor.click();
+  };
+
+  return (
+    <Box>
+      <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
+        QR Codes
+      </Typography>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error.message}
+        </Alert>
+      )}
+
+      <Card variant="outlined">
+        <TableContainer>
+          <Table size="small" sx={{ minWidth: 560 }}>
+            <TableHead>
+              <TableRow>
+                <TableCell>QR code</TableCell>
+                <TableCell>Short link</TableCell>
+                <TableCell>Original URL</TableCell>
+                <TableCell align="right" />
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {isPending && (
+                <TableRow>
+                  <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
+                    <CircularProgress size={24} />
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {links?.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
+                    <Typography color="text.secondary">No QR codes yet. Create a link first.</Typography>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {links?.map((link) => {
+                const shortUrl = buildShortUrl(link.short_code);
+
+                return (
+                  <TableRow key={link.id} hover>
+                    <TableCell sx={{ width: 72 }}>
+                      <Box
+                        sx={{
+                          width: 56,
+                          height: 56,
+                          p: 0.5,
+                          bgcolor: '#fff',
+                          border: 1,
+                          borderColor: 'divider',
+                          borderRadius: 1,
+                          display: 'flex',
+                          opacity: link.is_active ? 1 : 0.4,
+                        }}
+                      >
+                        <QRCodeCanvas
+                          id={`qr-${link.id}`}
+                          value={shortUrl}
+                          size={512}
+                          marginSize={2}
+                          level="M"
+                          style={{ width: '100%', height: '100%' }}
+                        />
+                      </Box>
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                      <Link href={shortUrl} target="_blank" rel="noopener noreferrer" underline="hover">
+                        {link.short_code}
+                      </Link>
+                    </TableCell>
+                    <TableCell sx={{ maxWidth: 320 }}>
+                      <Tooltip title={link.original_url} placement="top-start">
+                        <Typography variant="body2" color="text.secondary" noWrap>
+                          {link.original_url}
+                        </Typography>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                      <Tooltip title={copiedId === link.id ? 'Copied' : 'Copy link'}>
+                        <IconButton
+                          size="small"
+                          aria-label="copy short link"
+                          onClick={() => handleCopy(link.id, link.short_code)}
+                        >
+                          {copiedId === link.id ? (
+                            <CheckIcon fontSize="small" color="success" />
+                          ) : (
+                            <ContentCopyIcon fontSize="small" />
+                          )}
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Download PNG">
+                        <IconButton
+                          size="small"
+                          aria-label="download qr code"
+                          onClick={() => handleDownload(link.id, link.short_code)}
+                        >
+                          <DownloadIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Card>
+    </Box>
   );
 }
