@@ -1,6 +1,3 @@
-import Panel from '@/components/analytics/Panel';
-import RankedList from '@/components/analytics/RankedList';
-import WorldMap from '@/components/analytics/WorldMap';
 import StatCard from '@/components/dashboard/StatCard';
 import {
   browsers,
@@ -12,6 +9,9 @@ import {
   referrers,
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
+import Panel from '@/features/analytics/components/Panel';
+import RankedList from '@/features/analytics/components/RankedList';
+import WorldMap from '@/features/analytics/components/WorldMap';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import ToggleButton from '@mui/material/ToggleButton';

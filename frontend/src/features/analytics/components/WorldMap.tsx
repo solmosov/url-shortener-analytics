@@ -5,7 +5,7 @@ import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { useMemo, useState } from 'react';
 import { feature } from 'topojson-client';
 import worldData from 'world-atlas/countries-110m.json';
-import type { CountryClicks } from '../../data/mockAnalytics';
+import type { CountryClicks } from '../../../data/mockAnalytics';
 
 const WIDTH = 960;
 const HEIGHT = 480;
