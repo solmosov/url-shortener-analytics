@@ -11,3 +11,10 @@ export type VisitorsStats = {
   visitors: number[];
   unique_visitors: number[];
 };
+
+export type DeviceType = "DESKTOP" | "MOBILE" | "TABLET" | "OTHER";
+
+export type VisitorsByDeviceType = {
+  device_type: DeviceType;
+  total: number;
+};
