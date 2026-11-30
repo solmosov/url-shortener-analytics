@@ -8,11 +8,12 @@ import Typography from '@mui/material/Typography';
 interface StatCardProps {
   label: string;
   value: string;
-  change: number;
+  change?: number;
+  hint?: string;
 }
 
-export default function StatCard({ label, value, change }: StatCardProps) {
-  const positive = change >= 0;
+export default function StatCard({ label, value, change, hint }: StatCardProps) {
+  const positive = (change ?? 0) >= 0;
 
   return (
     <Card variant="outlined">
@@ -23,12 +24,19 @@ export default function StatCard({ label, value, change }: StatCardProps) {
         <Typography variant="h4" sx={{ fontWeight: 600 }} gutterBottom>
           {value}
         </Typography>
-        <Chip
-          size="small"
-          color={positive ? 'success' : 'error'}
-          icon={positive ? <TrendingUpIcon /> : <TrendingDownIcon />}
-          label={`${positive ? '+' : ''}${change}% vs last week`}
-        />
+        {change !== undefined && (
+          <Chip
+            size="small"
+            color={positive ? 'success' : 'error'}
+            icon={positive ? <TrendingUpIcon /> : <TrendingDownIcon />}
+            label={`${positive ? '+' : ''}${change}% vs last week`}
+          />
+        )}
+        {hint && (
+          <Typography variant="caption" color="text.secondary">
+            {hint}
+          </Typography>
+        )}
       </CardContent>
     </Card>
   );
