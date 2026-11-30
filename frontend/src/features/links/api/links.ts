@@ -16,6 +16,8 @@ export type Link = {
   expires_at?: string;
   is_active: boolean;
   total_clicks: number;
+  created_at: string;
+  updated_at: string;
 };
 
 export type CreateLinkPayload = {
