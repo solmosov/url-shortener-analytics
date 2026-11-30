@@ -9,16 +9,12 @@ import ListItem from '@mui/material/ListItem';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
-import { useMemo } from 'react';
 import { useLinksQuery } from '../../features/links/api/links';
 
-export default function TopLinks() {
-  const { data: links, isPending } = useLinksQuery();
 
-  const top = useMemo(
-    () => [...(links ?? [])].sort((a, b) => b.total_clicks - a.total_clicks).slice(0, 4),
-    [links],
-  );
+export default function TopLinks() {
+  const { data, isPending } = useLinksQuery({ page: 0, size: 4, sort: 'totalClick,desc' });
+  const top = data?.content ?? [];
   const max = top[0]?.total_clicks ?? 0;
 
   return (
@@ -34,7 +30,7 @@ export default function TopLinks() {
           </Box>
         )}
 
-        {links?.length === 0 && (
+        {!isPending && top.length === 0 && (
           <Typography variant="body2" color="text.secondary">
             No links yet.
           </Typography>

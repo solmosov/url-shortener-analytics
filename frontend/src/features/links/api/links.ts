@@ -1,6 +1,13 @@
 import { apiRequest, baseUrl } from "@/api/client";
 import useAuth from "@/features/auth/hooks/useAuth";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { buildQueryString } from "@/lib/query";
+import type { Page, PageParams } from "@/types/pagination";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export type Link = {
   id: string;
@@ -18,11 +25,13 @@ export type CreateLinkPayload = {
 
 export const linkKeys = {
   all: ["links"] as const,
-  detail: (id: string) => ["links", id] as const,
+  list: (params: PageParams) => ["links", "list", params] as const,
+  detail: (id: string) => ["links", "detail", id] as const,
 };
 
 export const linksApi = {
-  getAll: () => apiRequest<Link[]>("/links"),
+  getAll: (params?: PageParams) =>
+    apiRequest<Page<Link>>(`/links${buildQueryString(params)}`),
   getById: (id: string) => apiRequest<Link>(`/links/${id}`),
   create: (payload: CreateLinkPayload) =>
     apiRequest<Link>("/links", { method: "POST", body: payload }),
@@ -35,13 +44,14 @@ export function buildShortUrl(shortCode: string) {
   return `${origin}/${shortCode}`;
 }
 
-export function useLinksQuery() {
+export function useLinksQuery(params: PageParams = {}) {
   const { token } = useAuth();
 
   return useQuery({
-    queryKey: linkKeys.all,
-    queryFn: () => linksApi.getAll(),
+    queryKey: linkKeys.list(params),
+    queryFn: () => linksApi.getAll(params),
     enabled: !!token,
+    placeholderData: keepPreviousData,
   });
 }
 

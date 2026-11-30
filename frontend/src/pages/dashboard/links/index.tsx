@@ -6,6 +6,7 @@ import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
+import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -15,13 +16,15 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   buildShortUrl,
   useDeleteLinkMutation,
   useLinksQuery,
 } from '../../../features/links/api/links';
+import usePagination from '../../../hooks/usePagination';
 import { DeleteOutlined } from '@mui/icons-material';
+import Pagination from '@/components/pagination';
 
 function formatDate(value?: string) {
   if (!value) return '—';
@@ -33,9 +36,18 @@ function formatDate(value?: string) {
 }
 
 export default function LinksPage() {
-  const { data: links, isPending, error } = useLinksQuery();
+  const { page, size, setPage, setSize, params } = usePagination({ initialSize: 10 });
+  const { data, isPending, isFetching, error } = useLinksQuery(params);
   const deleteLink = useDeleteLinkMutation();
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const links = data?.content ?? [];
+
+  useEffect(() => {
+    if (data && data.content.length === 0 && page > 0) {
+      setPage(Math.max(0, data.total_pages - 1));
+    }
+  }, [data, page, setPage]);
 
   const handleCopy = (id: string, shortCode: string) => {
     navigator.clipboard.writeText(buildShortUrl(shortCode));
@@ -68,6 +80,7 @@ export default function LinksPage() {
       )}
 
       <Card variant="outlined">
+        <Box sx={{ height: 4 }}>{isFetching && !isPending && <LinearProgress />}</Box>
         <TableContainer>
           <Table size="small" sx={{ minWidth: 640 }}>
             <TableHead>
@@ -89,7 +102,7 @@ export default function LinksPage() {
                 </TableRow>
               )}
 
-              {links?.length === 0 && (
+              {!isPending && links.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
                     <Typography color="text.secondary">No links yet.</Typography>
@@ -97,7 +110,7 @@ export default function LinksPage() {
                 </TableRow>
               )}
 
-              {links?.map((link) => {
+              {links.map((link) => {
                 const shortUrl = buildShortUrl(link.short_code);
                 const isDeleting = deleteLink.isPending && deleteLink.variables === link.id;
 
@@ -162,6 +175,16 @@ export default function LinksPage() {
             </TableBody>
           </Table>
         </TableContainer>
+
+        {data && (
+          <Pagination
+            page={data.number}
+            size={data.size}
+            totalElements={data.total_elements}
+            onPageChange={setPage}
+            onSizeChange={setSize}
+          />
+        )}
       </Card>
     </Box>
   );
