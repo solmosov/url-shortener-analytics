@@ -18,3 +18,8 @@ export type VisitorsByDeviceType = {
   device_type: DeviceType;
   total: number;
 };
+
+export type VisitorsByBrowser = {
+  browser: string;
+  total: number;
+};

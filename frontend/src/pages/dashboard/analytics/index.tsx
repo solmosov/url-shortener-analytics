@@ -1,6 +1,5 @@
 import StatCard from '@/components/dashboard/StatCard';
 import {
-  browsers,
   countries,
   dailyClicks,
   hourlyClicks,
@@ -8,6 +7,7 @@ import {
   referrers
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
+import BrowsersList from '@/features/analytics/components/BrowserList';
 import DeviceTypeChart from '@/features/analytics/components/DeviceTypeChart';
 import Panel from '@/features/analytics/components/Panel';
 import RankedList from '@/features/analytics/components/RankedList';
@@ -112,9 +112,7 @@ export default function AnalyticsPage() {
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' } }}>
         <DeviceTypeChart />
-        <Panel title="Browsers" subtitle="Clicks by browser" sample>
-          <RankedList items={browsers} />
-        </Panel>
+        <BrowsersList />
         <Panel title="Operating systems" subtitle="Clicks by OS" sample>
           <RankedList items={operatingSystems} />
         </Panel>
