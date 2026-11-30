@@ -6,6 +6,7 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
+import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -16,12 +17,23 @@ import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { QRCodeCanvas } from 'qrcode.react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { buildShortUrl, useLinksQuery } from '../../../features/links/api/links';
+import usePagination from '../../../hooks/usePagination';
+import Pagination from '@/components/pagination';
 
 export default function QrCodesPage() {
-  const { data: links, isPending, error } = useLinksQuery();
+  const { page, setPage, setSize, params } = usePagination({ initialSize: 10 });
+  const { data, isPending, isFetching, error } = useLinksQuery(params);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const links = data?.content ?? [];
+
+  useEffect(() => {
+    if (data && data.content.length === 0 && page > 0) {
+      setPage(Math.max(0, data.total_pages - 1));
+    }
+  }, [data, page, setPage]);
 
   const handleCopy = (id: string, shortCode: string) => {
     navigator.clipboard.writeText(buildShortUrl(shortCode));
@@ -51,6 +63,7 @@ export default function QrCodesPage() {
       )}
 
       <Card variant="outlined">
+        <Box sx={{ height: 4 }}>{isFetching && !isPending && <LinearProgress />}</Box>
         <TableContainer>
           <Table size="small" sx={{ minWidth: 560 }}>
             <TableHead>
@@ -70,7 +83,7 @@ export default function QrCodesPage() {
                 </TableRow>
               )}
 
-              {links?.length === 0 && (
+              {!isPending && links.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
                     <Typography color="text.secondary">No QR codes yet. Create a link first.</Typography>
@@ -78,7 +91,7 @@ export default function QrCodesPage() {
                 </TableRow>
               )}
 
-              {links?.map((link) => {
+              {links.map((link) => {
                 const shortUrl = buildShortUrl(link.short_code);
 
                 return (
@@ -149,6 +162,17 @@ export default function QrCodesPage() {
             </TableBody>
           </Table>
         </TableContainer>
+
+        {data && (
+          <Pagination
+            page={data.number}
+            size={data.size}
+            totalElements={data.total_elements}
+            onPageChange={setPage}
+            onSizeChange={setSize}
+            sizeOptions={[5, 10, 20]}
+          />
+        )}
       </Card>
     </Box>
   );
