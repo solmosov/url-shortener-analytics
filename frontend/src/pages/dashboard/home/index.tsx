@@ -6,20 +6,22 @@ import ShortenForm from '@/components/dashboard/ShortenForm';
 import StatCard from '@/components/dashboard/StatCard';
 import TopLinks from '@/components/dashboard/TopLinks';
 import RecentLinksTable from '@/components/dashboard/RecentLinksTable';
-import { useLinksQuery } from '@/features/links/api/links';
+import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
 
 export default function HomePage() {
-  const { data } = useLinksQuery();
+  const { data } = useAnalyticsTotalsQuery();
 
   const stats = useMemo(() => {
-    const links = data ?? [];
-    const totalClicks = links.reduce((sum, link) => sum + link.total_clicks, 0);
-    const active = links.filter((link) => link.is_active).length;
+    const totals = data;
     return [
-      { label: 'Total clicks', value: totalClicks.toLocaleString() },
-      { label: 'Total links', value: links.length.toLocaleString() },
-      { label: 'Active links', value: active.toLocaleString(), hint: `${links.length - active} inactive` },
-      { label: 'Avg. clicks per link', value: (links.length ? totalClicks / links.length : 0).toFixed(1) },
+      { label: 'Total visitors', value: (totals?.total_visitors ?? 0).toLocaleString() },
+      { label: 'Unique visitors', value: (totals?.unique_visitors ?? 0).toLocaleString() },
+      { label: 'Total links', value: (totals?.total_links ?? 0).toLocaleString() },
+      {
+        label: 'Active links',
+        value: (totals?.active_links ?? 0).toLocaleString(),
+        hint: `${totals?.inactive_links ?? 0} inactive`,
+      },
     ];
   }, [data]);
 

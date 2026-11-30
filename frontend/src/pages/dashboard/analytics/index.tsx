@@ -1,12 +1,3 @@
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import Typography from '@mui/material/Typography';
-import { BarChart } from '@mui/x-charts/BarChart';
-import { LineChart } from '@mui/x-charts/LineChart';
-import { PieChart } from '@mui/x-charts/PieChart';
-import { useMemo, useState } from 'react';
 import LinkInsights from '@/components/analytics/LinkInsights';
 import Panel from '@/components/analytics/Panel';
 import RankedList from '@/components/analytics/RankedList';
@@ -21,7 +12,17 @@ import {
   operatingSystems,
   referrers,
 } from '@/data/mockAnalytics';
+import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
 import { useLinksQuery } from '@/features/links/api/links';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import Typography from '@mui/material/Typography';
+import { BarChart } from '@mui/x-charts/BarChart';
+import { LineChart } from '@mui/x-charts/LineChart';
+import { PieChart } from '@mui/x-charts/PieChart';
+import { useMemo, useState } from 'react';
 
 type Range = 7 | 30 | 90;
 
@@ -32,21 +33,10 @@ const hourLabels = Array.from({ length: 24 }, (_, hour) => `${String(hour).padSt
 
 export default function AnalyticsPage() {
   const { data, error } = useLinksQuery();
+  const { data: totals, error: totalsError } = useAnalyticsTotalsQuery();
   const [range, setRange] = useState<Range>(30);
 
   const links = useMemo(() => data ?? [], [data]);
-
-  const kpi = useMemo(() => {
-    const totalClicks = links.reduce((sum, link) => sum + link.total_clicks, 0);
-    const active = links.filter((link) => link.is_active).length;
-    return {
-      totalClicks,
-      totalLinks: links.length,
-      active,
-      inactive: links.length - active,
-      average: links.length ? totalClicks / links.length : 0,
-    };
-  }, [links]);
 
   const series = useMemo(() => dailyClicks.slice(-range), [range]);
   const sortedCountries = useMemo(
@@ -60,7 +50,7 @@ export default function AnalyticsPage() {
         Analytics
       </Typography>
 
-      {error && <Alert severity="error">{error.message}</Alert>}
+      {(error || totalsError) && <Alert severity="error">{(error ?? totalsError)?.message}</Alert>}
 
       <Box
         sx={{
@@ -69,10 +59,14 @@ export default function AnalyticsPage() {
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
         }}
       >
-        <StatCard label="Total clicks" value={kpi.totalClicks.toLocaleString()} />
-        <StatCard label="Total links" value={kpi.totalLinks.toLocaleString()} />
-        <StatCard label="Active links" value={kpi.active.toLocaleString()} hint={`${kpi.inactive} inactive`} />
-        <StatCard label="Avg. clicks per link" value={kpi.average.toFixed(1)} />
+        <StatCard label="Total visitors" value={(totals?.total_visitors ?? 0).toLocaleString()} />
+        <StatCard label="Unique visitors" value={(totals?.unique_visitors ?? 0).toLocaleString()} />
+        <StatCard label="Total links" value={(totals?.total_links ?? 0).toLocaleString()} />
+        <StatCard
+          label="Active links"
+          value={(totals?.active_links ?? 0).toLocaleString()}
+          hint={`${totals?.inactive_links ?? 0} inactive`}
+        />
       </Box>
 
       <Panel
