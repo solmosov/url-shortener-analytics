@@ -1,12 +1,14 @@
 package com.example.backend.analytics;
 
 import com.example.backend.analytics.dto.response.AnalyticsTotalsResponse;
+import com.example.backend.analytics.dto.response.AnalyticsVisitorsByDeviceType;
 import com.example.backend.analytics.dto.response.AnalyticsVisitorsStats;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.ZoneId;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/analytics")
@@ -25,5 +27,10 @@ public class AnalyticsController {
             @RequestHeader("X-Timezone") String timeZone
     ){
         return ResponseEntity.ok(analyticsService.visitorsStats(ZoneId.of(timeZone)));
+    }
+
+    @GetMapping("/visitors-by-device-type")
+    public ResponseEntity<List<AnalyticsVisitorsByDeviceType>> visitorsByDeviceType(){
+        return ResponseEntity.ok(analyticsService.visitorsByDeviceType());
     }
 }

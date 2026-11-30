@@ -2,10 +2,12 @@ package com.example.backend.analytics.imp;
 
 import com.example.backend.analytics.AnalyticsService;
 import com.example.backend.analytics.dto.response.AnalyticsTotalsResponse;
+import com.example.backend.analytics.dto.response.AnalyticsVisitorsByDeviceType;
 import com.example.backend.analytics.dto.response.AnalyticsVisitorsStats;
 import com.example.backend.click.ClickRepository;
 import com.example.backend.click.projection.DailyClickStatsProjection;
 import com.example.backend.click.projection.VisitorCountProjection;
+import com.example.backend.click.projection.VisitorsCountByDeviceTypeProjection;
 import com.example.backend.link.LinkRepository;
 import com.example.backend.link.projection.LinkStatusCountProjection;
 import com.example.backend.security.SecurityUtil;
@@ -63,5 +65,18 @@ public class AnalyticsServiceImp implements AnalyticsService {
                 .visitors(allVisitors)
                 .uniqueVisitors(uniqueVisitors)
                 .build();
+    }
+
+    @Override
+    public List<AnalyticsVisitorsByDeviceType> visitorsByDeviceType() {
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+        List<VisitorsCountByDeviceTypeProjection> rows = clickRepo.countVisitorsByOwnerAndDeviceType(authUserId);
+
+        return rows.stream()
+                .map(r -> AnalyticsVisitorsByDeviceType.builder()
+                        .deviceType(r.getDeviceType())
+                        .total(r.getTotal())
+                        .build())
+                .toList();
     }
 }
