@@ -3,12 +3,12 @@ import {
   browsers,
   countries,
   dailyClicks,
-  devices,
   hourlyClicks,
   operatingSystems,
-  referrers,
+  referrers
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
+import DeviceTypeChart from '@/features/analytics/components/DeviceTypeChart';
 import Panel from '@/features/analytics/components/Panel';
 import RankedList from '@/features/analytics/components/RankedList';
 import WorldMap from '@/features/analytics/components/WorldMap';
@@ -19,7 +19,6 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart';
-import { PieChart } from '@mui/x-charts/PieChart';
 import { useMemo, useState } from 'react';
 
 type Range = 7 | 30 | 90;
@@ -112,20 +111,7 @@ export default function AnalyticsPage() {
       </Box>
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' } }}>
-        <Panel title="Devices" subtitle="Clicks by device type" sample>
-          <PieChart
-            height={240}
-            series={[
-              {
-                innerRadius: 60,
-                outerRadius: 100,
-                paddingAngle: 2,
-                cornerRadius: 4,
-                data: devices.map((item, index) => ({ id: index, label: item.label, value: item.value })),
-              },
-            ]}
-          />
-        </Panel>
+        <DeviceTypeChart />
         <Panel title="Browsers" subtitle="Clicks by browser" sample>
           <RankedList items={browsers} />
         </Panel>
