@@ -1,5 +1,6 @@
 package com.example.backend.link;
 
+import com.example.backend.link.projection.LinkStatusCountProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,4 +18,12 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
     @Transactional
     @Query("update Link s set s.totalClick = s.totalClick + 1 where s.id = :id")
     void incrementClicks(@Param("id") UUID id);
+
+    @Query(value = """
+        select 
+            count(*) filter(where is_active is true) as active,
+            count(*) filter(where is_active is false) as inactive
+        from links
+    """, nativeQuery = true)
+    LinkStatusCountProjection countByStatus();
 }
