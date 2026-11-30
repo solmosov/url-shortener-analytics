@@ -1,43 +1,14 @@
-import { useState, type FormEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useState, type SubmitEvent } from "react";
 import { Alert, Box, Button, CircularProgress, Link, Stack, TextField, Typography } from "@mui/material";
-import { Link as RouterLink, useNavigate } from "react-router";
-import useAuth from "../../hooks/useAuth";
-
-type ApiResponse = {
-  token_type: string;
-  access_token: string;
-  message?: string;
-};
-
-const apiBaseUrl = import.meta.env.VITE_API_URL ?? "";
+import { Link as RouterLink } from "react-router";
+import { useLoginMutation } from "../../api/auth";
 
 export default function FormLogin() {
-  const { login } = useAuth();
-  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const loginMutation = useMutation({
-    mutationFn: async (credentials: { username: string; password: string }) => {
-      const response = await fetch(`${apiBaseUrl}/api/v1/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(credentials),
-      });
+  const loginMutation = useLoginMutation();
 
-      const data = (await response.json().catch(() => ({}))) as ApiResponse;
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to sign in. Check your details and try again.");
-      }
-      return data;
-    },
-    onSuccess: (data) => {
-      login(data.access_token);
-      navigate("/", { replace: true });
-    },
-  });
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     loginMutation.mutate({ username, password });
   }
@@ -51,13 +22,7 @@ export default function FormLogin() {
           </Typography>
           <Typography color="text.secondary">Sign in to your account to continue.</Typography>
         </Box>
-        {loginMutation.error && (
-          <Alert severity="error">
-            {loginMutation.error instanceof Error
-              ? loginMutation.error.message
-              : "Something went wrong. Please try again."}
-          </Alert>
-        )}
+        {loginMutation.error && <Alert severity="error">{loginMutation.error.message}</Alert>}
         <TextField
           label="Username"
           autoComplete="username"
