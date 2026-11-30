@@ -1,8 +1,12 @@
 import { createContext } from "react";
+import type { User } from "../types";
 
-type AuthContextType = {
+export type AuthContextType = {
   isAuth: boolean;
-  login: (token?: string) => void;
+  token: string | null;
+  user: User | null;
+  isUserLoading: boolean;
+  login: (token: string) => void;
   logout: () => void;
 };
 
