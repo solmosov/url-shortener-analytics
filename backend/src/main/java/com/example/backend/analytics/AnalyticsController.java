@@ -1,6 +1,7 @@
 package com.example.backend.analytics;
 
 import com.example.backend.analytics.dto.response.AnalyticsTotalsResponse;
+import com.example.backend.analytics.dto.response.AnalyticsVisitorsByBrowsers;
 import com.example.backend.analytics.dto.response.AnalyticsVisitorsByDeviceType;
 import com.example.backend.analytics.dto.response.AnalyticsVisitorsStats;
 import lombok.RequiredArgsConstructor;
@@ -32,5 +33,10 @@ public class AnalyticsController {
     @GetMapping("/visitors-by-device-type")
     public ResponseEntity<List<AnalyticsVisitorsByDeviceType>> visitorsByDeviceType(){
         return ResponseEntity.ok(analyticsService.visitorsByDeviceType());
+    }
+
+    @GetMapping("/visitors-by-browsers")
+    public ResponseEntity<List<AnalyticsVisitorsByBrowsers>> visitorsByBrowsers(){
+        return ResponseEntity.ok(analyticsService.visitorsByBrowser());
     }
 }

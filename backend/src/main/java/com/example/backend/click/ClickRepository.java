@@ -2,6 +2,7 @@ package com.example.backend.click;
 
 import com.example.backend.click.projection.DailyClickStatsProjection;
 import com.example.backend.click.projection.VisitorCountProjection;
+import com.example.backend.click.projection.VisitorsCountByBrowserProjection;
 import com.example.backend.click.projection.VisitorsCountByDeviceTypeProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -49,8 +50,8 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
 
     @Query(value = """
         select
-            device_type,
-            count(*) as total
+            c.device_type,
+            count(c) as total
         from clicks c
         left join links l
             on l.id = c.link_id
@@ -59,4 +60,17 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
         group by c.device_type
     """, nativeQuery = true)
     List<VisitorsCountByDeviceTypeProjection> countVisitorsByOwnerAndDeviceType(@Param("ownerId") UUID ownerId);
+
+    @Query(value = """
+        select
+            c.browser,
+            count(c) as total
+        from clicks c
+        left join links l
+            on l.id = c.link_id
+        where l.user_id = :ownerId
+            and c.is_bot = false
+        group by c.browser
+    """, nativeQuery = true)
+    List<VisitorsCountByBrowserProjection> countVisitorsByOwnerAndBrowser(@Param("ownerId") UUID ownerId);
 }
