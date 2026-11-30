@@ -12,6 +12,8 @@ public record LinkResponse(
         String shortCode,
         Instant expiresAt,
         boolean isActive,
-        int totalClicks
+        int totalClicks,
+        Instant createdAt,
+        Instant updatedAt
 ) {
 }

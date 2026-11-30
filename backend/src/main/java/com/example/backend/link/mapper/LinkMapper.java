@@ -14,6 +14,8 @@ public class LinkMapper {
                 .expiresAt(link.getExpiresAt())
                 .isActive(link.isActive())
                 .totalClicks(link.getTotalClick())
+                .createdAt(link.getCreatedAt())
+                .updatedAt(link.getUpdatedAt())
                 .build();
     }
 }
