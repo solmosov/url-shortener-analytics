@@ -31,7 +31,7 @@ public class AnalyticsServiceImp implements AnalyticsService {
         LinkStatusCountProjection linkCount = linkRepo.countByOwnerAndStatus(authUserId);
 
         long totalLinks = linkCount.getActive() + linkCount.getInactive();
-        VisitorCountProjection totalClicks = clickRepo.countVisitorsByOwnerAndLinkId(authUserId);
+        VisitorCountProjection totalClicks = clickRepo.countVisitorsByOwner(authUserId);
 
 
         return AnalyticsTotalsResponse.builder()
