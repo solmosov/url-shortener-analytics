@@ -1,6 +1,8 @@
 package com.example.backend.link;
 
 import com.example.backend.link.projection.LinkStatusCountProjection;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -24,6 +26,9 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
             count(*) filter(where is_active is true) as active,
             count(*) filter(where is_active is false) as inactive
         from links
+        where user_id = :ownerId
     """, nativeQuery = true)
-    LinkStatusCountProjection countByStatus();
+    LinkStatusCountProjection countByOwnerAndStatus(@Param("ownerId") UUID ownerId);
+
+    Page<Link> findAllByUserId(UUID userId, Pageable pageable);
 }

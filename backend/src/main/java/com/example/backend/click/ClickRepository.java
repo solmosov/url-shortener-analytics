@@ -17,8 +17,9 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
                 count(*) as totalVisitors,
                 count(distinct visitor_hash) as uniqueVisitors
             from clicks
+            where user_id = :ownerId
             """, nativeQuery = true)
-    VisitorCountProjection countVisitorsByLinkId();
+    VisitorCountProjection countVisitorsByOwnerAndLinkId(@Param("ownerId") UUID ownerId);
 
     @Query(value = """
               select
@@ -31,11 +32,12 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
                   interval '1 day'
               ) as d(day)
               left join clicks c
-                  on c.is_bot = false
+                  on c.user_id = :ownerId
+                  and c.is_bot = false
                   and c.clicked_at >= (d.day at time zone cast(:zoneId as text))
                   and c.clicked_at < ((d.day + interval '1 day') at time zone cast(:zoneId as text))
               group by d.day
               order by d.day
             """, nativeQuery = true)
-    List<DailyClickStatsProjection> findWeeklyStats(@Param("zoneId") String zoneId);
+    List<DailyClickStatsProjection> findWeeklyStats(@Param("ownerId") UUID ownerId, @Param("zoneId") String zoneId);
 }

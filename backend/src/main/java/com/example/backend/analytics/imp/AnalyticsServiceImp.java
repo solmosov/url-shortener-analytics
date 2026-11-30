@@ -8,6 +8,7 @@ import com.example.backend.click.projection.DailyClickStatsProjection;
 import com.example.backend.click.projection.VisitorCountProjection;
 import com.example.backend.link.LinkRepository;
 import com.example.backend.link.projection.LinkStatusCountProjection;
+import com.example.backend.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -25,10 +27,11 @@ public class AnalyticsServiceImp implements AnalyticsService {
 
     @Override
     public AnalyticsTotalsResponse totals() {
-        LinkStatusCountProjection linkCount = linkRepo.countByStatus();
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+        LinkStatusCountProjection linkCount = linkRepo.countByOwnerAndStatus(authUserId);
 
         long totalLinks = linkCount.getActive() + linkCount.getInactive();
-        VisitorCountProjection totalClicks = clickRepo.countVisitorsByLinkId();
+        VisitorCountProjection totalClicks = clickRepo.countVisitorsByOwnerAndLinkId(authUserId);
 
 
         return AnalyticsTotalsResponse.builder()
@@ -42,7 +45,8 @@ public class AnalyticsServiceImp implements AnalyticsService {
 
     @Override
     public AnalyticsVisitorsStats visitorsStats(ZoneId zoneId) {
-        List<DailyClickStatsProjection> rows = clickRepo.findWeeklyStats(zoneId.getId());
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+        List<DailyClickStatsProjection> rows = clickRepo.findWeeklyStats(authUserId, zoneId.getId());
 
         List<Instant> labels = new ArrayList<>(rows.size());
         List<Long> allVisitors = new ArrayList<>(rows.size());
