@@ -14,6 +14,7 @@ import ListItemText from '@mui/material/ListItemText';
 import Toolbar from '@mui/material/Toolbar';
 import type { Theme } from '@mui/material/styles';
 import { Link, useLocation } from 'react-router';
+import { NotificationsActive } from '@mui/icons-material';
 
 export const DRAWER_WIDTH = 240;
 
@@ -22,6 +23,7 @@ const mainItems = [
   { label: 'My Links', to: '/links', icon: <InsertLinkIcon /> },
   { label: 'Analytics', to: '/analytics', icon: <BarChartIcon /> },
   { label: 'QR Codes', to: '/qr-codes', icon: <QrCode2Icon /> },
+  { label: 'Notifications', to: '/notifications', icon: <NotificationsActive /> },
 ];
 
 const secondaryItems = [
