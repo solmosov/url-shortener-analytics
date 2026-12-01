@@ -16,6 +16,8 @@ public class UserAgentConfig {
                 .withField(UserAgent.DEVICE_CLASS)
                 .withField(UserAgent.AGENT_NAME)
                 .withField(UserAgent.AGENT_VERSION_MAJOR)
+                .withField(UserAgent.OPERATING_SYSTEM_NAME)
+                .withField(UserAgent.OPERATING_SYSTEM_VERSION_MAJOR)
                 .build();
     }
 }

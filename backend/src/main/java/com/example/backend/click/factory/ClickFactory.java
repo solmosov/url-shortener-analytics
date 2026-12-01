@@ -2,6 +2,7 @@ package com.example.backend.click.factory;
 
 import com.example.backend.click.Click;
 import com.example.backend.click.ClickBrowser;
+import com.example.backend.click.ClickOs;
 import com.example.backend.click.DeviceType;
 import com.example.backend.click.dto.internal.ClickContext;
 import com.example.backend.click.hash.Hasher;
@@ -15,6 +16,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Locale;
 
 @Component
 @RequiredArgsConstructor
@@ -37,6 +39,8 @@ public class ClickFactory {
                 .ipHash(hasher.hash(ip))
                 .visitorHash(hasher.hash(ip + "|" + userAgent + "|" + LocalDate.now(ZoneOffset.UTC)))
                 .deviceType(bot ? DeviceType.BOT : deviceType(deviceClass))
+                .os(os(parsed.getValue(UserAgent.OPERATING_SYSTEM_NAME)))
+                .osVersion(osVersion(parsed.getValue(UserAgent.OPERATING_SYSTEM_VERSION_MAJOR)))
                 .browser(browser(parsed.getValue(UserAgent.AGENT_NAME)))
                 .browserVersion(parsed.getValue(UserAgent.AGENT_VERSION_MAJOR))
                 .referrerUrl(blankToNull(ctx.referrer()))
@@ -44,6 +48,29 @@ public class ClickFactory {
                 .userAgent(blankToNull(userAgent))
                 .isBot(bot)
                 .build();
+    }
+
+    private ClickOs os(String osName) {
+        if (osName == null) {
+            return ClickOs.OTHER;
+        }
+
+        String name = osName.toLowerCase();
+        if (name.contains("windows")) return ClickOs.WINDOWS;
+        if (name.contains("android")) return ClickOs.ANDROID;
+        if (name.contains("ios")) return ClickOs.IOS;
+        if (name.contains("mac")) return ClickOs.MACOS;
+        if (name.contains("chrome os")) return ClickOs.CHROME_OS;
+        if (name.contains("linux")) return ClickOs.LINUX;
+        return ClickOs.OTHER;
+    }
+
+    private String osVersion(String version) {
+        if (version == null || version.equals("??") || version.equals("Unknown")) {
+            return null;
+        }
+
+        return version;
     }
 
 
