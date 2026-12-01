@@ -90,13 +90,15 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
     @Query(value = """
         select
             h.hour_of_day as hour,
-            coalesce(round(avg(t.clicks_count), 2), 0) as avg_count
+            coalesce(round(avg(t.clicks_count), 2), 0) as avg_visitors,
+            coalesce(round(avg(t.unique_visitors), 2), 0) as avg_unique_visitors
         from generate_series(0, 23) as h(hour_of_day)
         left join (
             select
                 cast(timezone(cast(:zoneId as text), c.clicked_at) as date) as click_date,
                 cast(extract(hour from timezone(cast(:zoneId as text), c.clicked_at)) as integer) as hour_of_day,
-                count(*) as clicks_count
+                count(*) as clicks_count,
+                count(distinct c.visitor_hash) as unique_visitors
             from clicks c
             join links l on l.id = c.link_id
             where c.is_bot = false

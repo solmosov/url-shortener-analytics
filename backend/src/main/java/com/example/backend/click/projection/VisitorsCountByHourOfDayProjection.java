@@ -4,5 +4,6 @@ import java.math.BigDecimal;
 
 public interface VisitorsCountByHourOfDayProjection {
     Integer getHour();
-    BigDecimal getAvgCount();
+    BigDecimal getAvgVisitors();
+    BigDecimal getAvgUniqueVisitors();
 }

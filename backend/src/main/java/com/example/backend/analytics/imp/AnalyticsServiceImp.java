@@ -110,7 +110,8 @@ public class AnalyticsServiceImp implements AnalyticsService {
         return rows.stream()
                 .map(r -> AnalyticsVisitorsByHourOfDay.builder()
                         .hour(r.getHour())
-                        .avgCount(r.getAvgCount())
+                        .avgVisitors(r.getAvgVisitors())
+                        .avgUniqueVisitors(r.getAvgUniqueVisitors())
                         .build())
                 .toList();
     }
