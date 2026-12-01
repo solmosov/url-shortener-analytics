@@ -4,6 +4,7 @@ import type {
   AnalyticsTotals,
   VisitorsByBrowser,
   VisitorsByDeviceType,
+  VisitorsByOs,
   VisitorsStats,
 } from "../types";
 
@@ -13,6 +14,7 @@ export const analyticsKeys = {
   visitorsStats: ["analytics", "visitors-stats"] as const,
   visitorsByDeviceType: ["analytics", "visitors-by-device-type"] as const,
   visitorsByBrowsers: ["analytics", "visitors-by-browsers"] as const,
+  visitorsByOs: ["analytics", "visitors-by-os"] as const,
 };
 
 export const analyticsApi = {
@@ -22,6 +24,7 @@ export const analyticsApi = {
     apiRequest<VisitorsByDeviceType[]>("/analytics/visitors-by-device-type"),
   getVisitorsByBrowsers: () =>
     apiRequest<VisitorsByBrowser[]>("/analytics/visitors-by-browsers"),
+  getVisitorsByOs: () => apiRequest<VisitorsByOs[]>("/analytics/visitors-by-os"),
 };
 
 export function useAnalyticsTotalsQuery() {
@@ -49,5 +52,12 @@ export function useVisitorsByBrowsersQuery() {
   return useQuery({
     queryKey: analyticsKeys.visitorsByBrowsers,
     queryFn: analyticsApi.getVisitorsByBrowsers,
+  });
+}
+
+export function useVisitorsByOsQuery() {
+  return useQuery({
+    queryKey: analyticsKeys.visitorsByOs,
+    queryFn: analyticsApi.getVisitorsByOs,
   });
 }

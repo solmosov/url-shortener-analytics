@@ -23,3 +23,10 @@ export type VisitorsByBrowser = {
   browser: string;
   total: number;
 };
+
+export type OperatingSystem = "WINDOWS" | "MACOS" | "IOS" | "ANDROID" | "LINUX" | "CHROME_OS" | "OTHER";
+
+export type VisitorsByOs = {
+  os: OperatingSystem | string;
+  total: number;
+};

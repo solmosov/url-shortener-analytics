@@ -3,12 +3,12 @@ import {
   countries,
   dailyClicks,
   hourlyClicks,
-  operatingSystems,
   referrers
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
 import BrowsersList from '@/features/analytics/components/BrowserList';
 import DeviceTypeChart from '@/features/analytics/components/DeviceTypeChart';
+import OperatingSystemsList from '@/features/analytics/components/OperatingSystemsList';
 import Panel from '@/features/analytics/components/Panel';
 import RankedList from '@/features/analytics/components/RankedList';
 import WorldMap from '@/features/analytics/components/WorldMap';
@@ -113,9 +113,7 @@ export default function AnalyticsPage() {
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' } }}>
         <DeviceTypeChart />
         <BrowsersList />
-        <Panel title="Operating systems" subtitle="Clicks by OS" sample>
-          <RankedList items={operatingSystems} />
-        </Panel>
+        <OperatingSystemsList />
       </Box>
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' } }}>
