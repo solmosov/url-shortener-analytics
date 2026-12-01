@@ -1,15 +1,9 @@
 package com.example.backend.analytics.imp;
 
 import com.example.backend.analytics.AnalyticsService;
-import com.example.backend.analytics.dto.response.AnalyticsTotalsResponse;
-import com.example.backend.analytics.dto.response.AnalyticsVisitorsByBrowsers;
-import com.example.backend.analytics.dto.response.AnalyticsVisitorsByDeviceType;
-import com.example.backend.analytics.dto.response.AnalyticsVisitorsStats;
+import com.example.backend.analytics.dto.response.*;
 import com.example.backend.click.ClickRepository;
-import com.example.backend.click.projection.DailyClickStatsProjection;
-import com.example.backend.click.projection.VisitorCountProjection;
-import com.example.backend.click.projection.VisitorsCountByBrowserProjection;
-import com.example.backend.click.projection.VisitorsCountByDeviceTypeProjection;
+import com.example.backend.click.projection.*;
 import com.example.backend.link.LinkRepository;
 import com.example.backend.link.projection.LinkStatusCountProjection;
 import com.example.backend.security.SecurityUtil;
@@ -90,6 +84,19 @@ public class AnalyticsServiceImp implements AnalyticsService {
         return rows.stream()
                 .map(r -> AnalyticsVisitorsByBrowsers.builder()
                         .browser(r.getBrowser())
+                        .total(r.getTotal())
+                        .build())
+                .toList();
+    }
+
+    @Override
+    public List<AnalyticsVisitorsByOs> visitorsByOs() {
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+        List<VisitorsCountByOsProjection> rows = clickRepo.countVisitorsByOwnerAndOs(authUserId);
+
+        return rows.stream()
+                .map(r -> AnalyticsVisitorsByOs.builder()
+                        .os(r.getOs())
                         .total(r.getTotal())
                         .build())
                 .toList();

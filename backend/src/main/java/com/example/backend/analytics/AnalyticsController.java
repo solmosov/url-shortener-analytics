@@ -1,9 +1,6 @@
 package com.example.backend.analytics;
 
-import com.example.backend.analytics.dto.response.AnalyticsTotalsResponse;
-import com.example.backend.analytics.dto.response.AnalyticsVisitorsByBrowsers;
-import com.example.backend.analytics.dto.response.AnalyticsVisitorsByDeviceType;
-import com.example.backend.analytics.dto.response.AnalyticsVisitorsStats;
+import com.example.backend.analytics.dto.response.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -38,5 +35,10 @@ public class AnalyticsController {
     @GetMapping("/visitors-by-browsers")
     public ResponseEntity<List<AnalyticsVisitorsByBrowsers>> visitorsByBrowsers(){
         return ResponseEntity.ok(analyticsService.visitorsByBrowser());
+    }
+
+    @GetMapping("/visitors-by-os")
+    public ResponseEntity<List<AnalyticsVisitorsByOs>> visitorsByOs(){
+        return ResponseEntity.ok(analyticsService.visitorsByOs());
     }
 }

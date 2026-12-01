@@ -1,9 +1,6 @@
 package com.example.backend.click;
 
-import com.example.backend.click.projection.DailyClickStatsProjection;
-import com.example.backend.click.projection.VisitorCountProjection;
-import com.example.backend.click.projection.VisitorsCountByBrowserProjection;
-import com.example.backend.click.projection.VisitorsCountByDeviceTypeProjection;
+import com.example.backend.click.projection.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -58,6 +55,7 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
         where l.user_id = :ownerId
             and c.is_bot = false
         group by c.device_type
+        order by total desc
     """, nativeQuery = true)
     List<VisitorsCountByDeviceTypeProjection> countVisitorsByOwnerAndDeviceType(@Param("ownerId") UUID ownerId);
 
@@ -71,6 +69,21 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
         where l.user_id = :ownerId
             and c.is_bot = false
         group by c.browser
+        order by total desc
     """, nativeQuery = true)
     List<VisitorsCountByBrowserProjection> countVisitorsByOwnerAndBrowser(@Param("ownerId") UUID ownerId);
+
+    @Query(value = """
+        select
+            c.os,
+            count(c) as total
+        from clicks c
+        left join links l
+            on l.id = c.link_id
+        where l.user_id = :ownerId
+            and c.is_bot = false
+        group by c.os
+        order by total desc
+    """, nativeQuery = true)
+    List<VisitorsCountByOsProjection> countVisitorsByOwnerAndOs(@Param("ownerId") UUID ownerId);
 }
