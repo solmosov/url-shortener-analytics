@@ -4,9 +4,11 @@ import type {
   AnalyticsTotals,
   VisitorsByBrowser,
   VisitorsByDeviceType,
+  VisitorsByHourOfDay,
   VisitorsByOs,
   VisitorsStats,
 } from "../types";
+
 
 export const analyticsKeys = {
   all: ["analytics"] as const,
@@ -15,6 +17,8 @@ export const analyticsKeys = {
   visitorsByDeviceType: ["analytics", "visitors-by-device-type"] as const,
   visitorsByBrowsers: ["analytics", "visitors-by-browsers"] as const,
   visitorsByOs: ["analytics", "visitors-by-os"] as const,
+  visitorsByHourOfDay: (timezone: string) =>
+    ["analytics", "visitors-by-hour-of-day", timezone] as const,
 };
 
 export const analyticsApi = {
@@ -25,6 +29,10 @@ export const analyticsApi = {
   getVisitorsByBrowsers: () =>
     apiRequest<VisitorsByBrowser[]>("/analytics/visitors-by-browsers"),
   getVisitorsByOs: () => apiRequest<VisitorsByOs[]>("/analytics/visitors-by-os"),
+  getVisitorsByHourOfDay: (timezone: string) =>
+    apiRequest<VisitorsByHourOfDay[]>("/analytics/visitors-by-hour-of-day", {
+      headers: { "X-Timezone": timezone },
+    }),
 };
 
 export function useAnalyticsTotalsQuery() {
@@ -59,5 +67,14 @@ export function useVisitorsByOsQuery() {
   return useQuery({
     queryKey: analyticsKeys.visitorsByOs,
     queryFn: analyticsApi.getVisitorsByOs,
+  });
+}
+
+export function useVisitorsByHourOfDayQuery() {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  return useQuery({
+    queryKey: analyticsKeys.visitorsByHourOfDay(timezone),
+    queryFn: () => analyticsApi.getVisitorsByHourOfDay(timezone),
   });
 }

@@ -2,12 +2,12 @@ import StatCard from '@/components/dashboard/StatCard';
 import {
   countries,
   dailyClicks,
-  hourlyClicks,
   referrers
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
 import BrowsersList from '@/features/analytics/components/BrowserList';
 import DeviceTypeChart from '@/features/analytics/components/DeviceTypeChart';
+import HourlyClicksChart from '@/features/analytics/components/HourlyClicksChart';
 import OperatingSystemsList from '@/features/analytics/components/OperatingSystemsList';
 import Panel from '@/features/analytics/components/Panel';
 import RankedList from '@/features/analytics/components/RankedList';
@@ -17,7 +17,6 @@ import Box from '@mui/material/Box';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { useMemo, useState } from 'react';
 
@@ -120,20 +119,7 @@ export default function AnalyticsPage() {
         <Panel title="Traffic sources" subtitle="Where clicks come from" sample>
           <RankedList items={referrers} />
         </Panel>
-        <Panel title="Clicks by hour" subtitle="Peak activity during the day" sample>
-          <BarChart
-            height={280}
-            hideLegend
-            xAxis={[
-              {
-                scaleType: 'band',
-                data: hourLabels,
-                tickLabelInterval: (_, index) => index % 3 === 0,
-              },
-            ]}
-            series={[{ label: 'Clicks', data: hourlyClicks }]}
-          />
-        </Panel>
+        <HourlyClicksChart />
       </Box>
 
       {/* <Typography variant="h6">Link insights</Typography> */}

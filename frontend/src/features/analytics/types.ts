@@ -30,3 +30,8 @@ export type VisitorsByOs = {
   os: OperatingSystem | string;
   total: number;
 };
+
+export type VisitorsByHourOfDay = {
+  hour: number;
+  avg_count: number;
+};
