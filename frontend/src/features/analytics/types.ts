@@ -33,5 +33,6 @@ export type VisitorsByOs = {
 
 export type VisitorsByHourOfDay = {
   hour: number;
-  avg_count: number;
+  avg_visitors: number;
+  avg_unique_visitors: number;
 };

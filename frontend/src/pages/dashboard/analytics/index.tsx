@@ -25,8 +25,6 @@ type Range = 7 | 30 | 90;
 const clicksColor = '#1976d2';
 const visitorsColor = '#9c27b0';
 
-const hourLabels = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`);
-
 export default function AnalyticsPage() {
   // const { data, error } = useLinksQuery();
   const { data: totals, error: totalsError } = useAnalyticsTotalsQuery();

@@ -12,7 +12,7 @@ export default function HourlyClicksChart() {
   const { data, isLoading, error } = useVisitorsByHourOfDayQuery();
 
   const values = useMemo(() => {
-    const byHour = new Map((data ?? []).map((item) => [item.hour, item.avg_count]));
+    const byHour = new Map((data ?? []).map((item) => [item.hour, item.avg_visitors]));
     return Array.from({ length: 24 }, (_, hour) => byHour.get(hour) ?? 0);
   }, [data]);
 
