@@ -101,4 +101,17 @@ public class AnalyticsServiceImp implements AnalyticsService {
                         .build())
                 .toList();
     }
+
+    @Override
+    public List<AnalyticsVisitorsByHourOfDay> visitorsByHourOfDay(ZoneId zoneId) {
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+        List<VisitorsCountByHourOfDayProjection> rows = clickRepo.countVisitorsByOwnerAndHourOfDay(authUserId, zoneId.getId());
+
+        return rows.stream()
+                .map(r -> AnalyticsVisitorsByHourOfDay.builder()
+                        .hour(r.getHour())
+                        .avgCount(r.getAvgCount())
+                        .build())
+                .toList();
+    }
 }

@@ -86,4 +86,28 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
         order by total desc
     """, nativeQuery = true)
     List<VisitorsCountByOsProjection> countVisitorsByOwnerAndOs(@Param("ownerId") UUID ownerId);
+
+    @Query(value = """
+        select
+            h.hour_of_day as hour,
+            coalesce(round(avg(t.clicks_count), 2), 0) as avg_count
+        from generate_series(0, 23) as h(hour_of_day)
+        left join (
+            select
+                cast(timezone(cast(:zoneId as text), c.clicked_at) as date) as click_date,
+                cast(extract(hour from timezone(cast(:zoneId as text), c.clicked_at)) as integer) as hour_of_day,
+                count(*) as clicks_count
+            from clicks c
+            join links l on l.id = c.link_id
+            where c.is_bot = false
+                and l.user_id = :ownerId
+            group by click_date, hour_of_day
+        ) t on t.hour_of_day = h.hour_of_day
+        group by h.hour_of_day
+        order by h.hour_of_day
+    """, nativeQuery = true)
+    List<VisitorsCountByHourOfDayProjection> countVisitorsByOwnerAndHourOfDay(
+            @Param("ownerId") UUID ownerId,
+            @Param("zoneId") String zoneId
+    );
 }

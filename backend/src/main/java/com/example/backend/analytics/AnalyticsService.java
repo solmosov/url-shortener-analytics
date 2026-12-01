@@ -15,4 +15,6 @@ public interface AnalyticsService {
     List<AnalyticsVisitorsByBrowsers> visitorsByBrowser();
 
     List<AnalyticsVisitorsByOs> visitorsByOs();
+
+    List<AnalyticsVisitorsByHourOfDay> visitorsByHourOfDay(ZoneId zoneId);
 }

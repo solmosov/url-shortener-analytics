@@ -41,4 +41,11 @@ public class AnalyticsController {
     public ResponseEntity<List<AnalyticsVisitorsByOs>> visitorsByOs(){
         return ResponseEntity.ok(analyticsService.visitorsByOs());
     }
+
+    @GetMapping("/visitors-by-hour-of-day")
+    public ResponseEntity<List<AnalyticsVisitorsByHourOfDay>> visitorsByHourOfDay(
+            @RequestHeader("X-Timezone") String timeZone
+    ){
+        return ResponseEntity.ok(analyticsService.visitorsByHourOfDay(ZoneId.of(timeZone)));
+    }
 }
