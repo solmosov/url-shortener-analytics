@@ -37,6 +37,10 @@ public class Click extends BaseEntity {
     private DeviceType deviceType;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "os", length = 32, nullable = false)
+    private ClickOs os;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "browser", length = 40, nullable = false)
     private ClickBrowser browser;
 
