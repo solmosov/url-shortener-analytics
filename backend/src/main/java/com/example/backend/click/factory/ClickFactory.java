@@ -6,6 +6,7 @@ import com.example.backend.click.ClickOs;
 import com.example.backend.click.DeviceType;
 import com.example.backend.click.dto.internal.ClickContext;
 import com.example.backend.click.hash.Hasher;
+import com.example.backend.click.resolver.TrafficSourceResolver;
 import com.example.backend.link.Link;
 import lombok.RequiredArgsConstructor;
 import nl.basjes.parse.useragent.UserAgent;
@@ -24,6 +25,7 @@ public class ClickFactory {
 
     private final UserAgentAnalyzer analyzer;
     private final Hasher hasher;
+    private final TrafficSourceResolver sourceResolver;
 
     public Click create(Link link, ClickContext ctx) {
         String ip = ctx.ip() == null ? "unknown" : ctx.ip();
@@ -32,6 +34,8 @@ public class ClickFactory {
         UserAgent parsed = analyzer.parse(userAgent);
         String deviceClass = parsed.getValue(UserAgent.DEVICE_CLASS);
         boolean bot = isBot(deviceClass);
+
+        String referrerDomain = domain(ctx.referrer());
 
         return Click.builder()
                 .link(link)
@@ -43,8 +47,9 @@ public class ClickFactory {
                 .osVersion(osVersion(parsed.getValue(UserAgent.OPERATING_SYSTEM_VERSION_MAJOR)))
                 .browser(browser(parsed.getValue(UserAgent.AGENT_NAME)))
                 .browserVersion(parsed.getValue(UserAgent.AGENT_VERSION_MAJOR))
-                .referrerUrl(blankToNull(ctx.referrer()))
-                .referrerDomain(domain(ctx.referrer()))
+                .referrerUrl(blankToNull(referrerDomain))
+                .referrerDomain(domain(referrerDomain))
+                .source(sourceResolver.resolve(ctx.sourceParam(), userAgent, referrerDomain))
                 .userAgent(blankToNull(userAgent))
                 .isBot(bot)
                 .build();

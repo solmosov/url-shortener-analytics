@@ -56,11 +56,16 @@ public class Click extends BaseEntity {
     @Column(name = "referrer_domain", length = 128)
     private String referrerDomain;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source", length = 32, nullable = false)
+    private TrafficSource source;
+
     @Column(name = "user_agent", length = MAX_USER_AGENT)
     private String userAgent;
 
     @Column(name = "is_bot", nullable = false)
     private boolean isBot;
+
 
     @PrePersist
     void prePersist(){
