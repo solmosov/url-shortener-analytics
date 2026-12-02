@@ -36,3 +36,22 @@ export type VisitorsByHourOfDay = {
   avg_visitors: number;
   avg_unique_visitors: number;
 };
+
+export type TrafficSource =
+  | "DIRECT"
+  | "TELEGRAM"
+  | "GOOGLE"
+  | "INSTAGRAM"
+  | "X"
+  | "LINKEDIN"
+  | "FACEBOOK"
+  | "WHATSAPP"
+  | "TIKTOK"
+  | "YOUTUBE"
+  | "REDDIT"
+  | "OTHER";
+
+export type VisitorsBySource = {
+  source: TrafficSource;
+  total: number;
+};

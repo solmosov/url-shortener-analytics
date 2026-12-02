@@ -1,8 +1,7 @@
 import StatCard from '@/components/dashboard/StatCard';
 import {
   countries,
-  dailyClicks,
-  referrers
+  dailyClicks
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
 import BrowsersList from '@/features/analytics/components/BrowserList';
@@ -11,6 +10,7 @@ import HourlyClicksChart from '@/features/analytics/components/HourlyClicksChart
 import OperatingSystemsList from '@/features/analytics/components/OperatingSystemsList';
 import Panel from '@/features/analytics/components/Panel';
 import RankedList from '@/features/analytics/components/RankedList';
+import TrafficSourcesList from '@/features/analytics/components/TrafficSourcesList';
 import WorldMap from '@/features/analytics/components/WorldMap';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -114,9 +114,7 @@ export default function AnalyticsPage() {
       </Box>
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' } }}>
-        <Panel title="Traffic sources" subtitle="Where clicks come from" sample>
-          <RankedList items={referrers} />
-        </Panel>
+        <TrafficSourcesList />
         <HourlyClicksChart />
       </Box>
 
