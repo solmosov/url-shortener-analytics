@@ -115,4 +115,17 @@ public class AnalyticsServiceImp implements AnalyticsService {
                         .build())
                 .toList();
     }
+
+    @Override
+    public List<AnalyticsVisitorsBySource> visitorsBySource() {
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+        List<VisitorsCountByHourOfSourceProjection> rows = clickRepo.countVisitorsByOwnerAndSource(authUserId);
+
+        return rows.stream()
+                .map(r -> AnalyticsVisitorsBySource.builder()
+                        .source(r.getSource())
+                        .total(r.getTotal())
+                        .build())
+                .toList();
+    }
 }

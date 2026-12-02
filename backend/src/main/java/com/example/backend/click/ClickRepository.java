@@ -112,4 +112,17 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
             @Param("ownerId") UUID ownerId,
             @Param("zoneId") String zoneId
     );
+
+    @Query(value = """
+    select
+        c.source,
+        count(*) as total
+    from clicks c
+    left join links l
+        on l.id = c.link_id
+        and l.user_id = :ownerId
+    group by c.source
+    order by total desc
+    """, nativeQuery = true)
+    List<VisitorsCountByHourOfSourceProjection> countVisitorsByOwnerAndSource(@Param("ownerId") UUID ownerId);
 }
