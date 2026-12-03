@@ -1,7 +1,7 @@
 export type CountryClicks = { id: string; name: string; clicks: number };
 export type Breakdown = { label: string; value: number };
 
-const DAYS = 90;
+const DAYS = 730;
 
 function buildDailyClicks() {
   const today = new Date();
