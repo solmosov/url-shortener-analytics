@@ -35,7 +35,9 @@ public class SecurityConfig {
             "/swagger-ui.html",
             "/swagger-ui/**",
             "/v3/api-docs/**",
-            "/api-docs/**"
+            "/api-docs/**",
+            "/api/v1/push",
+            "/api/v1/push/**"
     );
     private static final String SHORT_CODE_PATH = "/{code:[a-zA-Z0-9]{6,16}}";
 
