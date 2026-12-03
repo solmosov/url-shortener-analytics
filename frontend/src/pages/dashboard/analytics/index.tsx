@@ -1,10 +1,10 @@
 import StatCard from '@/components/dashboard/StatCard';
 import {
-  countries,
-  dailyClicks
+  countries
 } from '@/data/mockAnalytics';
 import { useAnalyticsTotalsQuery } from '@/features/analytics/api/analytics';
 import BrowsersList from '@/features/analytics/components/BrowserList';
+import ClicksOverTimeChart from '@/features/analytics/components/ClicksOverTimeChart';
 import DeviceTypeChart from '@/features/analytics/components/DeviceTypeChart';
 import HourlyClicksChart from '@/features/analytics/components/HourlyClicksChart';
 import OperatingSystemsList from '@/features/analytics/components/OperatingSystemsList';
@@ -14,25 +14,14 @@ import TrafficSourcesList from '@/features/analytics/components/TrafficSourcesLi
 import WorldMap from '@/features/analytics/components/WorldMap';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import { LineChart } from '@mui/x-charts/LineChart';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-type Range = 7 | 30 | 90;
-
-const clicksColor = '#1976d2';
-const visitorsColor = '#9c27b0';
 
 export default function AnalyticsPage() {
-  // const { data, error } = useLinksQuery();
   const { data: totals, error: totalsError } = useAnalyticsTotalsQuery();
-  const [range, setRange] = useState<Range>(30);
 
-  // const links = useMemo(() => data ?? [], [data]);
 
-  const series = useMemo(() => dailyClicks.slice(-range), [range]);
   const sortedCountries = useMemo(
     () => [...countries].sort((a, b) => b.clicks - a.clicks).slice(0, 8),
     [],
@@ -64,39 +53,8 @@ export default function AnalyticsPage() {
         />
       </Box>
 
-      <Panel
-        title="Clicks over time"
-        subtitle={`Last ${range} days`}
-        sample
-        action={
-          <ToggleButtonGroup
-            size="small"
-            exclusive
-            value={range}
-            onChange={(_, value: Range | null) => value && setRange(value)}
-          >
-            <ToggleButton value={7}>7D</ToggleButton>
-            <ToggleButton value={30}>30D</ToggleButton>
-            <ToggleButton value={90}>90D</ToggleButton>
-          </ToggleButtonGroup>
-        }
-      >
-        <LineChart
-          height={320}
-          xAxis={[{ scaleType: 'time', data: series.map((item) => item.date) }]}
-          series={[
-            { id: 'clicks', label: 'Clicks', data: series.map((item) => item.clicks), area: true, showMark: false, color: clicksColor, },
-            {
-              id: 'visitors',
-              label: 'Unique visitors',
-              data: series.map((item) => item.visitors),
-              area: true,
-              showMark: false,
-              color: visitorsColor,
-            },
-          ]}
-        />
-      </Panel>
+
+      <ClicksOverTimeChart />
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: '2fr 1fr' } }}>
         <Panel title="Clicks by region" subtitle="Where your audience is" sample>
