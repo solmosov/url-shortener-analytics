@@ -6,6 +6,8 @@ export interface AnalyticsTotals {
   inactive_links: number;
 }
 
+export type AnalyticsRange = '7d' | '30d' | '6m' | '1y' | 'all';
+
 export type VisitorsStats = {
   labels: string[];
   visitors: number[];

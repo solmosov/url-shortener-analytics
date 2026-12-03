@@ -1,6 +1,7 @@
 import { apiRequest } from "@/api/client";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type {
+  AnalyticsRange,
   AnalyticsTotals,
   VisitorsByBrowser,
   VisitorsByDeviceType,
@@ -13,7 +14,8 @@ import type {
 export const analyticsKeys = {
   all: ["analytics"] as const,
   totals: ["analytics", "totals"] as const,
-  visitorsStats: ["analytics", "visitors-stats"] as const,
+  visitorsStats: (range: AnalyticsRange, timezone: string) =>
+    ["analytics", "visitors-stats", range, timezone] as const,
   visitorsByDeviceType: ["analytics", "visitors-by-device-type"] as const,
   visitorsByBrowsers: ["analytics", "visitors-by-browsers"] as const,
   visitorsByOs: ["analytics", "visitors-by-os"] as const,
@@ -24,7 +26,10 @@ export const analyticsKeys = {
 
 export const analyticsApi = {
   getTotals: () => apiRequest<AnalyticsTotals>("/analytics/totals"),
-  getVisitorsStats: () => apiRequest<VisitorsStats>("/analytics/visitors-stats"),
+  getVisitorsStats: (range: AnalyticsRange, timezone: string) =>
+    apiRequest<VisitorsStats>(`/analytics/visitors-stats?range=${range}`, {
+      headers: { "X-Timezone": timezone },
+    }),
   getVisitorsByDeviceType: () =>
     apiRequest<VisitorsByDeviceType[]>("/analytics/visitors-by-device-type"),
   getVisitorsByBrowsers: () =>
@@ -45,10 +50,13 @@ export function useAnalyticsTotalsQuery() {
   });
 }
 
-export function useVisitorsStatsQuery() {
+export function useVisitorsStatsQuery(range: AnalyticsRange) {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
   return useQuery({
-    queryKey: analyticsKeys.visitorsStats,
-    queryFn: analyticsApi.getVisitorsStats,
+    queryKey: analyticsKeys.visitorsStats(range, timezone),
+    queryFn: () => analyticsApi.getVisitorsStats(range, timezone),
+    placeholderData: keepPreviousData,
   });
 }
 
