@@ -14,7 +14,14 @@ import java.util.UUID;
 
 public interface LinkRepository extends JpaRepository<Link, UUID> {
     Optional<Link> findByIdAndUserId(UUID id, UUID currentUserId);
-    Optional<Link> findByShortCode(String code);
+
+    @Query("""
+            select distinct l
+            from Link l
+            where l.shortCode = :code
+                and l.isActive = true
+            """)
+    Optional<Link> findByShortCode(@Param("code") String code);
 
     @Modifying
     @Transactional
