@@ -14,7 +14,7 @@ const formatLabel = (value: string) =>
   new Date(value).toLocaleDateString('en-US', { weekday: 'short' });
 
 export default function ClicksChart() {
-  const { data, isLoading, error } = useVisitorsStatsQuery();
+  const { data, isLoading, error } = useVisitorsStatsQuery('7d');
 
   const labels = useMemo(() => (data?.labels ?? []).map(formatLabel), [data]);
 
