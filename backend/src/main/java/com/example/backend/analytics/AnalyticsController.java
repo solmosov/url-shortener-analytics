@@ -1,6 +1,7 @@
 package com.example.backend.analytics;
 
 import com.example.backend.analytics.dto.response.*;
+import com.example.backend.analytics.internal.AnalyticsRange;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,9 +23,12 @@ public class AnalyticsController {
 
     @GetMapping("/visitors-stats")
     public ResponseEntity<AnalyticsVisitorsStats> visitorStats(
-            @RequestHeader("X-Timezone") String timeZone
+            @RequestHeader("X-Timezone") String timeZone,
+            @RequestParam(name = "range", defaultValue = "30d") String range
     ) {
-        return ResponseEntity.ok(analyticsService.visitorsStats(ZoneId.of(timeZone)));
+        return ResponseEntity.ok(
+                analyticsService.visitorsStats(ZoneId.of(timeZone), AnalyticsRange.from(range))
+        );
     }
 
     @GetMapping("/visitors-by-device-type")

@@ -2,6 +2,7 @@ package com.example.backend.analytics.imp;
 
 import com.example.backend.analytics.AnalyticsService;
 import com.example.backend.analytics.dto.response.*;
+import com.example.backend.analytics.internal.AnalyticsRange;
 import com.example.backend.click.ClickRepository;
 import com.example.backend.click.projection.*;
 import com.example.backend.link.LinkRepository;
@@ -10,8 +11,12 @@ import com.example.backend.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -41,10 +46,56 @@ public class AnalyticsServiceImp implements AnalyticsService {
                 .build();
     }
 
+
     @Override
-    public AnalyticsVisitorsStats visitorsStats(ZoneId zoneId) {
+    public AnalyticsVisitorsStats visitorsStats(ZoneId zoneId, AnalyticsRange range) {
         UUID authUserId = SecurityUtil.getCurrentUserId();
-        List<DailyClickStatsProjection> rows = clickRepo.findWeeklyStats(authUserId, zoneId.getId());
+        LocalDate today = LocalDate.now(zoneId);
+
+        LocalDate start;
+        String step;
+
+        switch (range) {
+            case D7 -> {
+                start = today.minusDays(6);
+                step = "1 day";
+            }
+            case D30 -> {
+                start = today.minusDays(29);
+                step = "1 day";
+            }
+            case M6 -> {
+                start = today.minusMonths(6).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                step = "1 week";
+            }
+            case Y1 -> {
+                start = today.minusYears(1).withDayOfMonth(1);
+                step = "1 month";
+            }
+            default -> {
+                Instant first = clickRepo.findFirstClickAt(authUserId);
+                LocalDate firstDate = first == null ? today.minusDays(29) : first.atZone(zoneId).toLocalDate();
+                long days = ChronoUnit.DAYS.between(firstDate, today);
+                if (days <= 90) {
+                    start = firstDate;
+                    step = "1 day";
+                } else if (days <= 365) {
+                    start = firstDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                    step = "1 week";
+                } else {
+                    start = firstDate.withDayOfMonth(1);
+                    step = "1 month";
+                }
+            }
+        }
+
+        List<DailyClickStatsProjection> rows = clickRepo.findStats(
+                authUserId,
+                zoneId.getId(),
+                start.atStartOfDay(),
+                today.atStartOfDay(),
+                step
+        );
 
         List<Instant> labels = new ArrayList<>(rows.size());
         List<Long> allVisitors = new ArrayList<>(rows.size());

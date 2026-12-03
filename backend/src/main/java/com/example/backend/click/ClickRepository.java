@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -125,4 +127,41 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
     order by total desc
     """, nativeQuery = true)
     List<VisitorsCountByHourOfSourceProjection> countVisitorsByOwnerAndSource(@Param("ownerId") UUID ownerId);
+
+    @Query(value = """
+        select
+            (d.day at time zone cast(:zoneId as text)) as date,
+            count(c.id) as all_visitors,
+            count(distinct c.visitor_hash) as unique_visitors
+        from generate_series(
+            cast(:from as timestamp),
+            cast(:to as timestamp),
+            cast(:step as interval)
+        ) as d(day)
+        left join (
+            select c.id, c.visitor_hash, c.clicked_at
+            from clicks c
+            join links l on l.id = c.link_id
+            where l.user_id = :ownerId
+              and c.is_bot = false
+        ) c
+            on c.clicked_at >= (d.day at time zone cast(:zoneId as text))
+            and c.clicked_at < ((d.day + cast(:step as interval)) at time zone cast(:zoneId as text))
+        group by d.day
+        order by d.day
+        """, nativeQuery = true)
+    List<DailyClickStatsProjection> findStats(@Param("ownerId") UUID ownerId,
+                                              @Param("zoneId") String zoneId,
+                                              @Param("from") LocalDateTime from,
+                                              @Param("to") LocalDateTime to,
+                                              @Param("step") String step);
+
+    @Query(value = """
+        select min(c.clicked_at)
+        from clicks c
+        join links l on l.id = c.link_id
+        where l.user_id = :ownerId
+          and c.is_bot = false
+        """, nativeQuery = true)
+    Instant findFirstClickAt(@Param("ownerId") UUID ownerId);
 }
