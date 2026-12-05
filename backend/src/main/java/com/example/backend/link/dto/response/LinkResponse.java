@@ -9,6 +9,7 @@ import java.util.UUID;
 public record LinkResponse(
         UUID id,
         String originalUrl,
+        String title,
         String shortCode,
         Instant expiresAt,
         boolean isActive,

@@ -4,6 +4,7 @@ import com.example.backend.common.entity.BaseEntity;
 import com.example.backend.user.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.checkerframework.checker.units.qual.C;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -23,6 +24,9 @@ public class Link extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
 
+    @Column(name = "title", length = 255)
+    private String title;
+
     @Column(name = "original_url", nullable = false)
     private String originalUrl;
 
@@ -39,4 +43,8 @@ public class Link extends BaseEntity {
     @Builder.Default
     @Column(name = "total_click", nullable = false)
     private int totalClick = 0;
+
+    private boolean isExpired(){
+        return expiresAt != null && expiresAt.isBefore(Instant.now());
+    }
 }

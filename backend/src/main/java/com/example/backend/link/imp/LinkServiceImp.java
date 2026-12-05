@@ -42,6 +42,7 @@ public class LinkServiceImp implements LinkService {
         Link newLink = Link.builder()
                 .user(userRepo.getReferenceById(authUserId))
                 .originalUrl(request.originalUrl())
+                .title(request.title())
                 .shortCode(genUniqueCode())
                 .expiresAt(request.expiresAt())
                 .isActive(true)

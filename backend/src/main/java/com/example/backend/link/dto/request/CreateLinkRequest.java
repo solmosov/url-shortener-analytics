@@ -4,6 +4,7 @@ import java.time.Instant;
 
 public record CreateLinkRequest(
         String originalUrl,
+        String title,
         Instant expiresAt
 ) {
 }

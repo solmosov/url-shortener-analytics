@@ -10,6 +10,7 @@ public class LinkMapper {
         return LinkResponse.builder()
                 .id(link.getId())
                 .originalUrl(link.getOriginalUrl())
+                .title(link.getTitle())
                 .shortCode(link.getShortCode())
                 .expiresAt(link.getExpiresAt())
                 .isActive(link.isActive())
