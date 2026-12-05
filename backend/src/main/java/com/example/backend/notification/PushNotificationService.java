@@ -22,8 +22,6 @@ public class PushNotificationService {
     private final DeviceRepository deviceRepo;
     private final UserRepository userRepo;
 
-    private List<String> tokens = new ArrayList<>();
-
     public void register(UUID userId, String token, DevicePlatform platform) {
         Device device = deviceRepo.findByPushToken(token)
                 .orElseGet(Device::new);
@@ -35,8 +33,11 @@ public class PushNotificationService {
         deviceRepo.save(device);
     }
 
-    public int sendToAll(String title, String body) {
+    public int sendToAll(UUID userId, String title, String body) {
         int sent = 0;
+
+        List<String> tokens = deviceRepo.findAllDevicePushTokensByUserId(userId);
+
         for (String token : tokens) {
             Message message = Message.builder()
                     .setToken(token)

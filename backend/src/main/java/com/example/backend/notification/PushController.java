@@ -32,7 +32,13 @@ public class PushController {
 
     @PostMapping("/send")
     public Map<String, Integer> send() {
-        int sent = service.sendToAll("Notification title", "Hello World");
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+
+        int sent = service.sendToAll(
+                authUserId,
+                "Notification title",
+                "Hello World"
+        );
         return Map.of("sent", sent);
     }
 }
