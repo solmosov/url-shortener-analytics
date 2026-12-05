@@ -1,4 +1,4 @@
-package com.example.backend.device;
+package com.example.backend.notification.device;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

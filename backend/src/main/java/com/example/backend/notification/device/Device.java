@@ -1,4 +1,4 @@
-package com.example.backend.device;
+package com.example.backend.notification.device;
 
 import com.example.backend.common.entity.BaseEntity;
 import com.example.backend.user.User;

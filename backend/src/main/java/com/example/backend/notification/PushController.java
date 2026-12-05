@@ -1,11 +1,10 @@
 package com.example.backend.notification;
 
-import com.example.backend.device.DevicePlatform;
+import com.example.backend.notification.device.DevicePlatform;
 import com.example.backend.notification.dto.request.TokenRequest;
 import com.example.backend.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;

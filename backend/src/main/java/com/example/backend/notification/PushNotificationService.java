@@ -1,8 +1,8 @@
 package com.example.backend.notification;
 
-import com.example.backend.device.Device;
-import com.example.backend.device.DevicePlatform;
-import com.example.backend.device.DeviceRepository;
+import com.example.backend.notification.device.Device;
+import com.example.backend.notification.device.DevicePlatform;
+import com.example.backend.notification.device.DeviceRepository;
 import com.example.backend.user.UserRepository;
 import com.google.firebase.messaging.*;
 import com.google.firebase.messaging.Notification;
@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
