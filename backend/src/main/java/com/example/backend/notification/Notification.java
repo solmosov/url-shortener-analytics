@@ -20,7 +20,7 @@ public class Notification extends BaseEntity {
 
     @OnDelete(action = OnDeleteAction.CASCADE)
     @ManyToOne(fetch = FetchType.LAZY)
-    private User userId;
+    private User user;
 
     @Column(name = "title", nullable = false, length = 150)
     private String title;

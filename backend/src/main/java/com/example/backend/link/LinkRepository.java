@@ -38,4 +38,12 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
     LinkStatusCountProjection countByOwnerAndStatus(@Param("ownerId") UUID ownerId);
 
     Page<Link> findAllByUserId(UUID userId, Pageable pageable);
+
+    @Query(value = """
+        update links
+        set total_click = total_click + 1
+        where id = :id
+        returning total_click
+    """, nativeQuery = true)
+    int incrementAndGetTotalClick(@Param("id") UUID id);
 }
