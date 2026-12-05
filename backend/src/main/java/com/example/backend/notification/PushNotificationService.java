@@ -1,5 +1,9 @@
 package com.example.backend.notification;
 
+import com.example.backend.device.Device;
+import com.example.backend.device.DevicePlatform;
+import com.example.backend.device.DeviceRepository;
+import com.example.backend.user.UserRepository;
 import com.google.firebase.messaging.*;
 import com.google.firebase.messaging.Notification;
 import lombok.RequiredArgsConstructor;
@@ -8,18 +12,27 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class PushNotificationService {
 
+    private final DeviceRepository deviceRepo;
+    private final UserRepository userRepo;
+
     private List<String> tokens = new ArrayList<>();
 
-    public void register(String token) {
-        if (!tokens.contains(token)) {
-            tokens.add(token);
-        }
+    public void register(UUID userId, String token, DevicePlatform platform) {
+        Device device = deviceRepo.findByPushToken(token)
+                .orElseGet(Device::new);
+        device.setUser(userRepo.getReferenceById(userId));
+        device.setPushToken(token);
+        device.setPlatform(platform);
+        device.setActive(true);
+
+        deviceRepo.save(device);
     }
 
     public int sendToAll(String title, String body) {

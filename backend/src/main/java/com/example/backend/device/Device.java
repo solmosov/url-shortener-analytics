@@ -22,8 +22,8 @@ public class Device extends BaseEntity {
     @Column(name = "platform_id", nullable = false)
     private DevicePlatform platform;
 
-    @Column(name = "token", nullable = false)
-    private String token;
+    @Column(name = "push_token", nullable = false)
+    private String pushToken;
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
