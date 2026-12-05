@@ -63,7 +63,7 @@ export const notificationsApi = {
   },
 
   unregisterPushToken: async (token: string): Promise<void> => {
-    await apiRequest<void>('/push/register', {
+    await apiRequest<void>('/push/unregister', {
       method: 'DELETE',
       body: { token },
     });

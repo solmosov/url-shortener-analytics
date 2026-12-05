@@ -9,6 +9,7 @@ import com.google.firebase.messaging.Notification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,5 +61,10 @@ public class PushNotificationService {
         }
 
         return sent;
+    }
+
+    @Transactional
+    public void unregister(UUID userId, String token) {
+        deviceRepo.removeByUserIdAndPushToken(userId, token);
     }
 }

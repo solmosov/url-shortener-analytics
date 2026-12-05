@@ -30,6 +30,19 @@ public class PushController {
         );
     }
 
+    @DeleteMapping("/unregister")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void unregister(
+            @RequestBody TokenRequest request
+    ) {
+        UUID authUserId = SecurityUtil.getCurrentUserId();
+
+        service.unregister(
+                authUserId,
+                request.token()
+        );
+    }
+
     @PostMapping("/send")
     public Map<String, Integer> send() {
         UUID authUserId = SecurityUtil.getCurrentUserId();

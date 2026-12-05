@@ -18,4 +18,6 @@ public interface DeviceRepository extends JpaRepository<Device, UUID> {
         and d.isActive = true
     """)
     List<String> findAllDevicePushTokensByUserId(@Param("userId") UUID userId);
+
+    void removeByUserIdAndPushToken(UUID userId, String token);
 }
