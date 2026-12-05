@@ -15,6 +15,27 @@ spring:
   jackson:
     property-naming-strategy: SNAKE_CASE
 
+  rabbit:
+    host: localhost
+    port: 5672
+    username: app
+    password: app
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        concurrency: 4
+        max-concurrency: 26
+        prefetch: 40
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 4
+          initial-interval: 2s
+          multiplier: 3
+          max-interval: 30s
 app:
   base-url: ${APP_BASE_URL}
   click:
