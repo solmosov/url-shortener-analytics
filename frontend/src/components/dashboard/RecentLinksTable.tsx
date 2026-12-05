@@ -90,6 +90,7 @@ export default function RecentLinksTable() {
               <TableRow>
                 <TableCell>Short link</TableCell>
                 <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>Original URL</TableCell>
+                <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>Title</TableCell>
                 <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Created</TableCell>
                 <TableCell align="right">Clicks</TableCell>
                 <TableCell>Status</TableCell>
@@ -128,6 +129,9 @@ export default function RecentLinksTable() {
                       >
                         {link.short_code}
                       </Link>
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        {link.title}
                     </TableCell>
                     <TableCell
                       sx={{

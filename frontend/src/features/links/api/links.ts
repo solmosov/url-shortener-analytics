@@ -12,6 +12,7 @@ import {
 export type Link = {
   id: string;
   original_url: string;
+  title: string | null;
   short_code: string;
   expires_at?: string;
   is_active: boolean;

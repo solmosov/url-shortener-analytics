@@ -69,6 +69,7 @@ export default function QrCodesPage() {
             <TableHead>
               <TableRow>
                 <TableCell>QR code</TableCell>
+                <TableCell>Title</TableCell>
                 <TableCell>Short link</TableCell>
                 <TableCell>Original URL</TableCell>
                 <TableCell align="right" />
@@ -119,6 +120,9 @@ export default function QrCodesPage() {
                           style={{ width: '100%', height: '100%' }}
                         />
                       </Box>
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                      {link.title}
                     </TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       <Link href={shortUrl} target="_blank" rel="noopener noreferrer" underline="hover">

@@ -32,6 +32,8 @@ function formatDate(value?: string) {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
   });
 }
 
@@ -86,6 +88,7 @@ export default function LinksPage() {
             <TableHead>
               <TableRow>
                 <TableCell>Short link</TableCell>
+                <TableCell>Title</TableCell>
                 <TableCell>Original URL</TableCell>
                 <TableCell align="right">Clicks</TableCell>
                 <TableCell>Status</TableCell>
@@ -120,6 +123,9 @@ export default function LinksPage() {
                       <Link href={shortUrl} target="_blank" rel="noopener noreferrer" underline="hover">
                         {link.short_code}
                       </Link>
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        {link.title}
                     </TableCell>
                     <TableCell sx={{ maxWidth: 320 }}>
                       <Tooltip title={link.original_url} placement="top-start">
