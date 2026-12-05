@@ -1,3 +1,4 @@
+import { apiRequest } from '@/api/client';
 import { channelIds, createDefaultSettings, eventIds } from '../constants';
 import type { NotificationSettings } from '../types';
 
@@ -26,6 +27,7 @@ function randomCode() {
   return Math.random().toString(36).slice(2, 10).toUpperCase();
 }
 
+
 export const notificationsApi = {
   get: async (userId: string): Promise<NotificationSettings> => {
     try {
@@ -52,6 +54,21 @@ export const notificationsApi = {
     void code;
     return { username: null as string | null };
   },
+
+  registerPushToken: async (token: string): Promise<void> => {
+    await apiRequest<void>('/push/register', {
+      method: 'POST',
+      body: { token },
+    });
+  },
+
+  unregisterPushToken: async (token: string): Promise<void> => {
+    await apiRequest<void>('/push/register', {
+      method: 'DELETE',
+      body: { token },
+    });
+  },
 };
+
 
 export const availableChannels = channelIds;

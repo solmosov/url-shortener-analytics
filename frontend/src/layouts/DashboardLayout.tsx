@@ -1,3 +1,6 @@
+import { useBrowserPermission } from '@/features/notifications/hooks/useBrowserPermission';
+import { useNotificationSettings } from '@/features/notifications/hooks/useNotificationSettings';
+import { useForegroundPush } from '@/features/notifications/hooks/usePushSubscription';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import { useState } from 'react';
@@ -9,6 +12,11 @@ export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleToggle = () => setMobileOpen((prev) => !prev);
+
+  const { settings } = useNotificationSettings();
+  const { permission } = useBrowserPermission();
+
+  useForegroundPush(Boolean(settings?.channels.browser.enabled) && permission === 'granted');
 
   return (
     <Box sx={{ display: 'flex' }}>

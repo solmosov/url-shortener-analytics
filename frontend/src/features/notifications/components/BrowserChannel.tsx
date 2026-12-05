@@ -3,11 +3,13 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import { useBrowserPermission } from '../hooks/useBrowserPermission';
 import { useNotificationSettings } from '../hooks/useNotificationSettings';
+import { usePushSubscription } from '../hooks/usePushSubscription';
 import ChannelCard, { type ChannelStatus } from './ChannelCard';
 
 export default function BrowserChannel() {
   const { settings, updateChannel } = useNotificationSettings();
   const { permission, request } = useBrowserPermission();
+  const { subscribe, unsubscribe, isPending, error } = usePushSubscription();
 
   if (!settings) return null;
 
@@ -19,19 +21,26 @@ export default function BrowserChannel() {
   let status: ChannelStatus = { label: 'Off', color: 'default' };
   if (unsupported) status = { label: 'Not supported', color: 'default' };
   else if (blocked) status = { label: 'Blocked', color: 'warning' };
+  else if (isPending) status = { label: 'Connecting', color: 'default' };
   else if (active) status = { label: 'Active', color: 'success' };
 
   const handleToggle = async (checked: boolean) => {
     if (!checked) {
+      await unsubscribe();
       updateChannel('browser', { enabled: false });
       return;
     }
-    if (permission === 'granted') {
-      updateChannel('browser', { enabled: true });
-      return;
+
+    if (permission !== 'granted') {
+      const result = await request();
+      if (result !== 'granted') {
+        updateChannel('browser', { enabled: false });
+        return;
+      }
     }
-    const result = await request();
-    updateChannel('browser', { enabled: result === 'granted' });
+
+    const subscribed = await subscribe();
+    updateChannel('browser', { enabled: subscribed });
   };
 
   const sendTest = () => {
@@ -45,7 +54,7 @@ export default function BrowserChannel() {
       description="Push notifications on this device while you use your browser."
       enabled={active}
       onToggle={handleToggle}
-      toggleDisabled={unsupported || blocked}
+      toggleDisabled={unsupported || blocked || isPending}
       status={status}
     >
       {unsupported && (
@@ -56,6 +65,7 @@ export default function BrowserChannel() {
           Notifications are blocked for this site. Allow them in your browser settings to enable this channel.
         </Alert>
       )}
+      {error && <Alert severity="error">{error}</Alert>}
       {active && (
         <Button size="small" variant="outlined" onClick={sendTest}>
           Send test notification
