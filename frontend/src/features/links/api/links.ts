@@ -22,6 +22,7 @@ export type Link = {
 
 export type CreateLinkPayload = {
   original_url: string;
+  title?: string;
   expires_at?: string;
 };
 
