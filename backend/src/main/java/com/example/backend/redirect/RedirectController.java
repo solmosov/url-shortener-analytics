@@ -29,7 +29,7 @@ public class RedirectController {
             return ResponseEntity.notFound().build();
         }
 
-        clickRecorder.record(link.id(), ClickContext.from(request));
+        clickRecorder.record(link.ownerId(), link.id(), ClickContext.from(request));
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(link.url()))
                 .build();

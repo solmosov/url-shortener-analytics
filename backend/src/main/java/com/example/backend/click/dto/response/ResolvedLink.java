@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record ResolvedLink(
+        UUID ownerId,
         UUID id,
         String url,
         Instant expiresAt

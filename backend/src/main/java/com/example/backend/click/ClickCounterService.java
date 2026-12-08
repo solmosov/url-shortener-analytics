@@ -19,14 +19,15 @@ public class ClickCounterService {
     private final LinkRepository linkRepo;
     private final RabbitTemplate rabbitTemplate;
 
-    public void registerClick(UUID linkId){
+    public void registerClick(UUID ownerId, UUID linkId){
+
         int total = linkRepo.incrementAndGetTotalClick(linkId);
 
         if(MILESTONES.contains(total)){
             rabbitTemplate.convertAndSend(
                     RabbitConfig.EXCHANGE,
                     RabbitConfig.ROUTING_KEY,
-                    new ClickMilestoneEvent(linkId, total)
+                    new ClickMilestoneEvent(ownerId, linkId, total)
             );
         }
     }

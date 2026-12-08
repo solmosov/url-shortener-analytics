@@ -69,7 +69,7 @@ public class LinkServiceImp implements LinkService {
     @Override
     public ResolvedLink resolve(String code) {
         return linkRepo.findByShortCode(code)
-                .map(l -> new ResolvedLink(l.getId(), l.getOriginalUrl(), l.getExpiresAt()))
+                .map(l -> new ResolvedLink(l.getUser().getId(), l.getId(), l.getOriginalUrl(), l.getExpiresAt()))
                 .orElse(null);
     }
     private Link findByOwner(UUID id) {

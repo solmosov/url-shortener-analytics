@@ -3,7 +3,7 @@ package com.example.backend.notification.notificationDeliveries;
 import com.example.backend.common.entity.BaseEntity;
 import com.example.backend.notification.Notification;
 import com.example.backend.notification.device.Device;
-import com.example.backend.notification.preference.NotificationPreferenceChannel;
+import com.example.backend.notification.preference.NotificationChannel;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,14 +22,15 @@ public class NotificationDelivery extends BaseEntity {
     @JoinColumn(name = "notification_id", nullable = false)
     private Notification notification;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "channel", length = 40, nullable = false)
-    private NotificationPreferenceChannel channel;
+    private NotificationChannel channel;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "device_id", nullable = false)
+    @JoinColumn(name = "device_id")
     private Device device;
 
-    @Column(name = "recipient", length = 80, nullable = false)
+    @Column(name = "recipient", length = 80)
     private String recipient;
 
     @Enumerated(EnumType.STRING)

@@ -1,6 +1,6 @@
 package com.example.backend.notification.preference;
 
-public enum NotificationPreferenceChannel {
+public enum NotificationChannel {
     PUSH,
     EMAIL,
     TELEGRAM

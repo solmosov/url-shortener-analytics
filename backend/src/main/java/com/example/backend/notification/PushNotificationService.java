@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,8 +34,11 @@ public class PushNotificationService {
         deviceRepo.save(device);
     }
 
+    @Transactional
     public int sendToAll(UUID userId, String title, String body) {
         int sent = 0;
+
+        List<String> invalidTokens = new ArrayList<>();
 
         List<String> tokens = deviceRepo.findAllDevicePushTokensByUserId(userId);
 
@@ -52,12 +56,14 @@ public class PushNotificationService {
                 sent++;
             } catch (FirebaseMessagingException ex) {
                 if (ex.getMessagingErrorCode() == MessagingErrorCode.UNREGISTERED || ex.getMessagingErrorCode() == MessagingErrorCode.INVALID_ARGUMENT) {
-                    tokens.remove(token);
+                    invalidTokens.add(token);
                 } else {
                     log.error("FCM error", ex);
                 }
             }
         }
+
+        invalidTokens.forEach(token -> deviceRepo.removeByUserIdAndPushToken(userId, token));
 
         return sent;
     }

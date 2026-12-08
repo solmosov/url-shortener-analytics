@@ -22,12 +22,12 @@ public class ClickRecorder {
 
     @Async
     @Transactional
-    public void record(UUID linkId, ClickContext ctx){
+    public void record(UUID ownerId, UUID linkId, ClickContext ctx){
         Click click =  clickFactory.create(linkRepo.getReferenceById(linkId), ctx);
 
         if(!click.isBot()){
             clickRepo.save(click);
-            clickCounterService.registerClick(linkId);
+            clickCounterService.registerClick(ownerId, linkId);
         }
     }
 }

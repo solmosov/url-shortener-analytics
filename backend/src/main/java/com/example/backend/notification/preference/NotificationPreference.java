@@ -11,7 +11,15 @@ import lombok.*;
 @Setter
 @Builder
 @Entity
-@Table(name = "notification_preferences")
+@Table(
+        name = "notification_preferences",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_notification_preference_user_type_channel",
+                        columnNames = {"user_id", "type", "channel"}
+                )
+        }
+)
 public class NotificationPreference extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -24,7 +32,7 @@ public class NotificationPreference extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "channel", nullable = false, length = 40)
-    private NotificationPreferenceChannel channel;
+    private NotificationChannel channel;
 
     @Column(name = "enabled", nullable = false)
     private boolean enabled = false;
