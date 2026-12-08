@@ -1,8 +1,8 @@
-package com.example.backend.notification.settings.dto.response;
+package com.example.backend.notification.setting.dto.response;
 
 import java.util.Map;
 
-public record NotificationSettingsResponse(
+public record NotificationSettingResponse(
         Map<String, ChannelState> channels,
         Map<String, Map<String, Boolean>> events
 ) {

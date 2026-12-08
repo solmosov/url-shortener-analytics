@@ -21,7 +21,7 @@ import lombok.*;
                 )
         }
 )
-public class NotificationChannelSettings extends BaseEntity {
+public class NotificationChannelSetting extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
