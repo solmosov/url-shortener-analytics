@@ -5,13 +5,17 @@ import com.example.backend.notification.channel.NotificationChannelName;
 import com.example.backend.notification.channel.NotificationChannelRepository;
 import com.example.backend.notification.channel.NotificationChannelService;
 import com.example.backend.notification.channel.dto.response.NotificationChannelResponse;
+import com.example.backend.user.User;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,22 +23,41 @@ import java.util.stream.Collectors;
 public class NotificationChannelServiceImp implements NotificationChannelService {
 
     private final NotificationChannelRepository repository;
+    private final EntityManager entityManager;
 
 
     @Override
+    @Transactional
     public List<NotificationChannelResponse> getAll(UUID userId) {
-        Map<NotificationChannelName, Boolean> enabledByChannel = repository.findAllByUserId(userId).stream()
+        Map<NotificationChannelName, NotificationChannel> existing = repository.findAllByUserId(userId).stream()
                 .collect(Collectors.toMap(
                         NotificationChannel::getChannel,
-                        NotificationChannel::isEnabled,
-                        (first, second) -> first || second
+                        Function.identity(),
+                        (first, second) -> first
                 ));
 
+        User userRef = entityManager.getReference(User.class, userId);
+
+        List<NotificationChannel> missing = Arrays.stream(NotificationChannelName.values())
+                .filter(name -> !existing.containsKey(name))
+                .map(name -> NotificationChannel.builder()
+                        .user(userRef)
+                        .channel(name)
+                        .enabled(false)
+                        .build())
+                .toList();
+
+        if (!missing.isEmpty()) {
+            repository.saveAll(missing).forEach(c -> existing.put(c.getChannel(), c));
+        }
+
         return Arrays.stream(NotificationChannelName.values())
-                .map(name -> new NotificationChannelResponse(
-                        name,
-                        enabledByChannel.getOrDefault(name, false)
-                ))
+                .map(existing::get)
+                .map(c -> NotificationChannelResponse.builder()
+                        .id(c.getId())
+                        .channel(c.getChannel())
+                        .enabled(c.isEnabled())
+                        .build())
                 .toList();
     }
 }
