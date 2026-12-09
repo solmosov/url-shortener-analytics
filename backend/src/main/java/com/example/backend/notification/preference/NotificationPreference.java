@@ -27,5 +27,8 @@ public class NotificationPreference extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false, length = 40)
     private NotificationPreferenceType type;
-    private boolean enabled;
+
+    @Builder.Default
+    @Column(name = "enabled", nullable = false)
+    private boolean enabled = true;
 }

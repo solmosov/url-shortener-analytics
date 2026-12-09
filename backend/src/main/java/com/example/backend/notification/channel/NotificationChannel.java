@@ -2,8 +2,7 @@ package com.example.backend.notification.channel;
 
 import com.example.backend.common.entity.BaseEntity;
 import com.example.backend.user.User;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 
 @NoArgsConstructor
@@ -15,7 +14,15 @@ import lombok.*;
 @Table(name = "notification_channels")
 public class NotificationChannel extends BaseEntity {
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "channel", nullable = false, length = 40)
     private NotificationChannelName channel;
+
+    @Builder.Default
+    @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
 }
