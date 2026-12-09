@@ -2,7 +2,7 @@ package com.example.backend.click;
 
 import com.example.backend.config.RabbitConfig;
 import com.example.backend.link.LinkRepository;
-import com.example.backend.notification.messaging.ClickMilestoneEvent;
+//import com.example.backend.notification.messaging.ClickMilestoneEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
@@ -23,12 +23,12 @@ public class ClickCounterService {
 
         int total = linkRepo.incrementAndGetTotalClick(linkId);
 
-        if(MILESTONES.contains(total)){
-            rabbitTemplate.convertAndSend(
-                    RabbitConfig.EXCHANGE,
-                    RabbitConfig.ROUTING_KEY,
-                    new ClickMilestoneEvent(ownerId, linkId, total)
-            );
-        }
+//        if(MILESTONES.contains(total)){
+//            rabbitTemplate.convertAndSend(
+//                    RabbitConfig.EXCHANGE,
+//                    RabbitConfig.ROUTING_KEY,
+//                    new ClickMilestoneEvent(ownerId, linkId, total)
+//            );
+//        }
     }
 }
