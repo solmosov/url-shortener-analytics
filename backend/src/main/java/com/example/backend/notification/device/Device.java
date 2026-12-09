@@ -20,7 +20,7 @@ public class Device extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @JoinColumn(name = "platform", nullable = false)
-    private NotificationDevicePlatform platform;
+    private DevicePlatform platform;
 
     @Column(name = "push_token", nullable = false, length = 255)
     private String pushToken;
