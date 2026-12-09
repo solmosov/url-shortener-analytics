@@ -1,6 +1,6 @@
 package com.example.backend.notification.preference;
 
-import com.example.backend.notification.preference.dto.response.NotificationPreferenceAllResponse;
+import com.example.backend.notification.preference.dto.response.NotificationSettingsResponse;
 import com.example.backend.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +16,7 @@ public class NotificationPreferenceController {
     private final NotificationPreferenceService service;
 
     @GetMapping
-    public ResponseEntity<NotificationPreferenceAllResponse> get(){
+    public ResponseEntity<NotificationSettingsResponse> get(){
         return ResponseEntity.ok(service.get(SecurityUtil.getCurrentUserId()));
     }
 }
