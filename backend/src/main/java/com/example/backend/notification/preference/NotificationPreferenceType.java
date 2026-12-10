@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 public enum NotificationPreferenceType {
     LINK_EXPIRING("link_expiring"),
     LINK_EXPIRED("link_expired"),
-    CLICK_MILESTONES("click_milestone"),
+    CLICK_MILESTONE("click_milestone"),
     WEEKLY_SUMMARY("weekly_summary");
 
     private final String key;

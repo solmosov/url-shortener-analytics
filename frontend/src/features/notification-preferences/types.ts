@@ -17,7 +17,7 @@ export type NotificationPreferences = {
   events: EventPreferences;
 };
 
-export type PreferenceType = 'LINK_EXPIRING' | 'LINK_EXPIRED' | 'CLICK_MILESTONES' | 'WEEKLY_SUMMARY';
+export type PreferenceType = 'LINK_EXPIRING' | 'LINK_EXPIRED' | 'CLICK_MILESTONE' | 'WEEKLY_SUMMARY';
 
 export type UpdatePreferenceRequest = {
   channel_id: string;

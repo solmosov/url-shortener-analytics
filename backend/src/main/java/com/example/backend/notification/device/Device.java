@@ -19,7 +19,7 @@ public class Device extends BaseEntity {
     private User user;
 
     @Enumerated(EnumType.STRING)
-    @JoinColumn(name = "platform", nullable = false)
+    @Column(name = "platform", nullable = false, length = 20)
     private DevicePlatform platform;
 
     @Column(name = "push_token", nullable = false, length = 255)

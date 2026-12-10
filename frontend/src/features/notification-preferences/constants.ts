@@ -12,7 +12,7 @@ export const preferenceEvents = [
 export const preferenceTypes: Record<PreferenceEvent, PreferenceType> = {
   link_expiring: 'LINK_EXPIRING',
   link_expired: 'LINK_EXPIRED',
-  click_milestone: 'CLICK_MILESTONES',
+  click_milestone: 'CLICK_MILESTONE',
   weekly_summary: 'WEEKLY_SUMMARY',
 };
 
