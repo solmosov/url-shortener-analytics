@@ -1,6 +1,8 @@
-export type ChannelId = 'browser' | 'telegram' | 'email';
+import type { PreferenceChannel, PreferenceEvent } from '@/features/notification-preferences/types';
 
-export type EventId = 'link_expiring' | 'link_expired' | 'click_milestone' | 'weekly_summary';
+export type ChannelId = PreferenceChannel;
+
+export type EventId = PreferenceEvent;
 
 export type Schedule = {
   mode: 'anytime' | 'custom';
@@ -11,31 +13,16 @@ export type Schedule = {
 };
 
 type ChannelBase = {
-  id?: string;
+  id: string;
   enabled: boolean;
 };
 
 export type NotificationSettings = {
   channels: {
-    browser: ChannelBase;
+    push: ChannelBase;
     telegram: ChannelBase & { connected: boolean; username: string | null };
     email: ChannelBase & { address: string };
   };
   events: Record<EventId, Record<ChannelId, boolean>>;
   schedule: Schedule;
-};
-
-export type ApiChannelKey = 'push' | 'email' | 'telegram';
-
-export type ApiChannelPreference = {
-  id: string;
-  enabled: boolean;
-  connected: boolean | null;
-  username: string | null;
-  address: string | null;
-};
-
-export type NotificationPreferencesResponse = {
-  channels: Record<ApiChannelKey, ApiChannelPreference>;
-  events: Record<EventId, Record<ApiChannelKey, boolean>>;
 };

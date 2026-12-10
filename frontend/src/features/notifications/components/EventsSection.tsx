@@ -1,3 +1,4 @@
+import { useNotificationPreferences } from '@/features/notification-preferences/hooks/useNotificationPreferences';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Checkbox from '@mui/material/Checkbox';
@@ -9,19 +10,18 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { channelIds, channelLabels, eventDefinitions } from '../constants';
-import { useNotificationSettings } from '../hooks/useNotificationSettings';
 
 export default function EventsSection() {
-  const { settings, updateEvent } = useNotificationSettings();
+  const { data: preferences } = useNotificationPreferences();
 
-  if (!settings) return null;
+  if (!preferences) return null;
 
   return (
     <Card variant="outlined">
       <CardContent sx={{ pb: 1 }}>
         <Typography variant="h6">Events</Typography>
         <Typography variant="body2" color="text.secondary">
-          Choose which events are sent to each channel. Channels that are off are unavailable.
+          See which events are sent to each channel. Channels that are off are unavailable.
         </Typography>
       </CardContent>
       <TableContainer>
@@ -29,10 +29,10 @@ export default function EventsSection() {
           <TableHead>
             <TableRow>
               <TableCell>Event</TableCell>
-              {channelIds.map((id) => (
-                <TableCell key={id} align="center">
-                  {channelLabels[id]}
-                  {!settings.channels[id].enabled && (
+              {channelIds.map((channel) => (
+                <TableCell key={channel} align="center">
+                  {channelLabels[channel]}
+                  {!preferences.channels[channel].enabled && (
                     <Typography variant="caption" color="text.disabled" sx={{ display: 'block' }}>
                       Off
                     </Typography>
@@ -52,13 +52,12 @@ export default function EventsSection() {
                     {event.description}
                   </Typography>
                 </TableCell>
-                {channelIds.map((id) => (
-                  <TableCell key={id} align="center">
+                {channelIds.map((channel) => (
+                  <TableCell key={channel} align="center">
                     <Checkbox
-                      checked={settings.events[event.id][id]}
-                      disabled={!settings.channels[id].enabled}
-                      onChange={(changeEvent) => updateEvent(event.id, id, changeEvent.target.checked)}
-                      slotProps={{ input: { 'aria-label': `${event.label} via ${channelLabels[id]}` } }}
+                      checked={preferences.events[event.id]?.[channel] ?? false}
+                      disabled
+                      slotProps={{ input: { 'aria-label': `${event.label} via ${channelLabels[channel]}` } }}
                     />
                   </TableCell>
                 ))}

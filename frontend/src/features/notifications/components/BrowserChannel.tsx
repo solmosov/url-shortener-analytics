@@ -1,10 +1,10 @@
+import { usePushSubscription } from '@/features/notification-devices/hooks/usePushSubscription';
 import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import { useBrowserPermission } from '../hooks/useBrowserPermission';
 import { useNotificationSettings } from '../hooks/useNotificationSettings';
 import ChannelCard, { type ChannelStatus } from './ChannelCard';
-import { usePushSubscription } from '@/features/notification-devices/hooks/usePushSubscription';
 
 export default function BrowserChannel() {
   const { settings, updateChannel } = useNotificationSettings();
@@ -13,7 +13,7 @@ export default function BrowserChannel() {
 
   if (!settings) return null;
 
-  const { enabled } = settings.channels.browser;
+  const { enabled } = settings.channels.push;
   const unsupported = permission === 'unsupported';
   const blocked = permission === 'denied';
   const active = enabled && permission === 'granted';
@@ -27,20 +27,20 @@ export default function BrowserChannel() {
   const handleToggle = async (checked: boolean) => {
     if (!checked) {
       await unsubscribe();
-      updateChannel('browser', { enabled: false });
+      updateChannel('push', { enabled: false });
       return;
     }
 
     if (permission !== 'granted') {
       const result = await request();
       if (result !== 'granted') {
-        updateChannel('browser', { enabled: false });
+        updateChannel('push', { enabled: false });
         return;
       }
     }
 
     const subscribed = await subscribe();
-    updateChannel('browser', { enabled: subscribed });
+    updateChannel('push', { enabled: subscribed });
   };
 
   const sendTest = () => {
@@ -57,9 +57,7 @@ export default function BrowserChannel() {
       toggleDisabled={unsupported || blocked || isPending}
       status={status}
     >
-      {unsupported && (
-        <Alert severity="info">This browser does not support notifications.</Alert>
-      )}
+      {unsupported && <Alert severity="info">This browser does not support notifications.</Alert>}
       {blocked && (
         <Alert severity="warning">
           Notifications are blocked for this site. Allow them in your browser settings to enable this channel.
