@@ -1,4 +1,4 @@
-import type { PreferenceChannel, PreferenceEvent } from './types';
+import type { PreferenceChannel, PreferenceEvent, PreferenceType } from './types';
 
 export const preferenceChannels = ['push', 'telegram', 'email'] as const satisfies readonly PreferenceChannel[];
 
@@ -8,6 +8,13 @@ export const preferenceEvents = [
   'click_milestone',
   'weekly_summary',
 ] as const satisfies readonly PreferenceEvent[];
+
+export const preferenceTypes: Record<PreferenceEvent, PreferenceType> = {
+  link_expiring: 'LINK_EXPIRING',
+  link_expired: 'LINK_EXPIRED',
+  click_milestone: 'CLICK_MILESTONES',
+  weekly_summary: 'WEEKLY_SUMMARY',
+};
 
 export const channelLabels: Record<PreferenceChannel, string> = {
   push: 'Browser',

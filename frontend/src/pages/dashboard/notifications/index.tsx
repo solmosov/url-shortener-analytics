@@ -1,20 +1,23 @@
+import { useNotificationChannels } from '@/features/notification-channel/hooks/useNotificationChannels';
 import BrowserChannel from '@/features/notifications/components/BrowserChannel';
 import DeliverySchedule from '@/features/notifications/components/DeliverySchedule';
 import EmailChannel from '@/features/notifications/components/EmailChannel';
 import EventsSection from '@/features/notifications/components/EventsSection';
 import TelegramChannel from '@/features/notifications/components/TelegramChannel';
-import { channelIds } from '@/features/notifications/constants';
 import { useNotificationSettings } from '@/features/notifications/hooks/useNotificationSettings';
+import { useSlowIndicator } from '@/hooks/useSlowIndicator';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
 import Skeleton from '@mui/material/Skeleton';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import Typography from '@mui/material/Typography';
+import { useIsMutating } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -53,13 +56,14 @@ function isTabValue(value: string | null): value is TabValue {
 
 export default function NotificationsPage() {
   const { settings, isLoading, error, saveError } = useNotificationSettings();
+  const { activeCount, total } = useNotificationChannels();
+  const isMutating = useIsMutating() > 0;
+  const isSlow = useSlowIndicator(isLoading || isMutating);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const param = searchParams.get('tab');
   const current: TabValue = isTabValue(param) ? param : tabs[0].value;
   const activeTab = tabs.find((tab) => tab.value === current) ?? tabs[0];
-
-  const activeCount = settings ? channelIds.filter((id) => settings.channels[id].enabled).length : 0;
 
   const handleChange = (_: unknown, value: TabValue) => {
     setSearchParams(value === tabs[0].value ? {} : { tab: value }, { replace: true });
@@ -76,17 +80,24 @@ export default function NotificationsPage() {
             Decide where and when you want to be notified.
           </Typography>
         </Box>
-        {settings && (
+        {settings && total > 0 && (
           <Chip
             variant="outlined"
             color={activeCount > 0 ? 'success' : 'default'}
-            label={`${activeCount} of ${channelIds.length} channels on`}
+            label={`${activeCount} of ${total} channels on`}
           />
         )}
       </Box>
 
       {error && <Alert severity="error">{error.message}</Alert>}
       {saveError && <Alert severity="error">Could not save your changes. Please try again.</Alert>}
+      {isSlow && (
+        <Alert severity="info" icon={<CircularProgress size={18} color="inherit" />}>
+          {isLoading
+            ? 'Loading is taking longer than usual. Please wait…'
+            : 'Saving is taking longer than usual. Please keep this page open.'}
+        </Alert>
+      )}
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs

@@ -16,3 +16,11 @@ export type NotificationPreferences = {
   channels: Record<PreferenceChannel, ChannelPreference>;
   events: EventPreferences;
 };
+
+export type PreferenceType = 'LINK_EXPIRING' | 'LINK_EXPIRED' | 'CLICK_MILESTONES' | 'WEEKLY_SUMMARY';
+
+export type UpdatePreferenceRequest = {
+  channel_id: string;
+  type: PreferenceType;
+  enabled: boolean;
+};
