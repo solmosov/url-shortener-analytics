@@ -1,6 +1,6 @@
 import { useBrowserPermission } from '@/features/notifications/hooks/useBrowserPermission';
 import { useNotificationSettings } from '@/features/notifications/hooks/useNotificationSettings';
-import { useForegroundPush } from '@/features/notifications/hooks/usePushSubscription';
+import { useForegroundPush } from '@/features/notification-devices/hooks/usePushSubscription';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import { useState } from 'react';

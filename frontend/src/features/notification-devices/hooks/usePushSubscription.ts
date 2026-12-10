@@ -1,7 +1,8 @@
+import { notificationsApi } from '@/features/notifications/api/notifications';
 import { getSupportedMessaging } from '@/lib/firebase';
 import { deleteToken, getToken, onMessage } from 'firebase/messaging';
 import { useEffect, useState } from 'react';
-import { notificationsApi } from '../api/notifications';
+import { notificationDevicesApi } from '../api/notificationDevices';
 
 const SW_PATH = '/firebase-messaging-sw.js';
 
@@ -29,7 +30,7 @@ export function usePushSubscription() {
       });
       if (!token) throw new Error('Could not get a push token.');
 
-      await notificationsApi.registerPushToken(token);
+      await notificationDevicesApi.registerPushToken(token);
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not enable push notifications.');

@@ -3,8 +3,8 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import { useBrowserPermission } from '../hooks/useBrowserPermission';
 import { useNotificationSettings } from '../hooks/useNotificationSettings';
-import { usePushSubscription } from '../hooks/usePushSubscription';
 import ChannelCard, { type ChannelStatus } from './ChannelCard';
+import { usePushSubscription } from '@/features/notification-devices/hooks/usePushSubscription';
 
 export default function BrowserChannel() {
   const { settings, updateChannel } = useNotificationSettings();
