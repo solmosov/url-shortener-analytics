@@ -39,6 +39,7 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
 
     Page<Link> findAllByUserId(UUID userId, Pageable pageable);
 
+    @Transactional
     @Query(value = """
         update links
         set total_click = total_click + 1

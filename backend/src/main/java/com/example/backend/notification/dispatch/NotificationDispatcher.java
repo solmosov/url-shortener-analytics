@@ -38,7 +38,7 @@ public class NotificationDispatcher {
 
         NotificationContent content = contentFactory.create(command.type(), command.params());
 
-        Notification notification = notificationRepo.save(Notification.builder()
+        notificationRepo.save(Notification.builder()
                 .user(userRepo.getReferenceById(command.userId()))
                 .title(content.title())
                 .content(content.body())

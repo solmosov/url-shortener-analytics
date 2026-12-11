@@ -3,7 +3,7 @@ package com.example.backend.notification.messaging;
 import java.util.UUID;
 
 public record ClickMilestoneEvent(
-        UUID userId,
+        UUID ownerId,
         UUID linkId,
         int total
 ) {
