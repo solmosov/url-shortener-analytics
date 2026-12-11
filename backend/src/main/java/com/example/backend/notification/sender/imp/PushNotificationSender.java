@@ -36,7 +36,8 @@ public class PushNotificationSender implements NotificationSender {
                     .build();
 
             try {
-                firebaseMessaging.send(message);
+                String messageId = firebaseMessaging.send(message);
+                log.info("Sender firebase notification successfully messageId: {}", messageId);
             } catch (FirebaseMessagingException ex) {
                 if (ex.getMessagingErrorCode() == MessagingErrorCode.UNREGISTERED) {
                     device.setActive(false);
