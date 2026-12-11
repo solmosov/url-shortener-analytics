@@ -1,6 +1,7 @@
 package com.example.backend.config;
 
 import org.springframework.amqp.core.*;
+import org.springframework.amqp.support.converter.DefaultJacksonJavaTypeMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
@@ -61,6 +62,11 @@ public class RabbitConfig {
 
     @Bean
     public MessageConverter messageConverter(JsonMapper jsonMapper){
-        return new JacksonJsonMessageConverter(jsonMapper);
+        DefaultJacksonJavaTypeMapper typeMapper = new DefaultJacksonJavaTypeMapper();
+        typeMapper.setTrustedPackages("com.example.backend.notification.messaging");
+
+        JacksonJsonMessageConverter converter = new JacksonJsonMessageConverter(jsonMapper);
+        converter.setJavaTypeMapper(typeMapper);
+        return converter;
     }
 }

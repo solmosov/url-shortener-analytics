@@ -44,6 +44,9 @@ public class Link extends BaseEntity {
     @Column(name = "total_click", nullable = false)
     private int totalClick = 0;
 
+    @Column(name = "expired_notified_at")
+    private Instant expiredNotifiedAt;
+
     private boolean isExpired(){
         return expiresAt != null && expiresAt.isBefore(Instant.now());
     }

@@ -1,5 +1,6 @@
 package com.example.backend.link;
 
+import com.example.backend.link.dto.internal.ExpiringLinkView;
 import com.example.backend.link.projection.LinkStatusCountProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -47,4 +50,16 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
         returning total_click
     """, nativeQuery = true)
     int incrementAndGetTotalClick(@Param("id") UUID id);
+
+    @Query("""
+            select l.id, l.user.id, l.expiresAt
+            from Link l
+            where l.expiresAt >= :now and l.expiresAt <= :util and l.expiredNotifiedAt is null
+            """)
+    List<ExpiringLinkView> findExpiringNotNotified(@Param("now") Instant now, @Param("util") Instant util);
+
+    @Modifying
+    @Transactional
+    @Query("update Link l set l.expiredNotifiedAt = :at where l.id in :ids")
+    void markExpiringNotified(@Param("ids") List<UUID> ids, @Param("at") Instant at);
 }

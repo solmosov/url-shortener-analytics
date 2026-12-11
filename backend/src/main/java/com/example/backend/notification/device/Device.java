@@ -11,7 +11,12 @@ import lombok.*;
 @Setter
 @Builder
 @Entity
-@Table(name = "notification_devices")
+@Table(
+        name = "notification_devices",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_notification_devices_user_push_token", columnNames = {"user_id", "push_token"})
+        }
+)
 public class Device extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
