@@ -8,4 +8,6 @@ import java.util.UUID;
 public interface NotificationChannelService {
 
     List<NotificationChannelResponse> getAll(UUID userId);
+
+    void toggle(NotificationChannelName name, UUID userId);
 }

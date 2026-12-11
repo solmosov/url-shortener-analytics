@@ -1,13 +1,14 @@
 package com.example.backend.notification.channel;
 
 import com.example.backend.common.entity.BaseEntity;
+import com.example.backend.notification.channel.dto.request.ToggleNotificationChannelRequest;
 import com.example.backend.notification.channel.dto.response.NotificationChannelResponse;
 import com.example.backend.security.SecurityUtil;
+import com.google.monitoring.v3.UpdateNotificationChannelRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -22,5 +23,11 @@ public class NotificationChannelController extends BaseEntity {
     @GetMapping
     public ResponseEntity<List<NotificationChannelResponse>> getAll(){
         return ResponseEntity.ok(service.getAll(SecurityUtil.getCurrentUserId()));
+    }
+
+    @PutMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void toggle(ToggleNotificationChannelRequest request){
+        service.toggle(request.name(), SecurityUtil.getCurrentUserId());
     }
 }

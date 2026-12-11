@@ -10,4 +10,6 @@ public interface NotificationChannelRepository extends JpaRepository<Notificatio
     List<NotificationChannel> findAllByUserId(UUID userId);
 
     Optional<NotificationChannel> findByIdAndUserId(UUID id, UUID userId);
+
+    Optional<NotificationChannel> findByChannelAndUserId(NotificationChannelName name, UUID userId);
 }

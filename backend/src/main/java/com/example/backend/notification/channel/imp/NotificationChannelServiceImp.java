@@ -6,6 +6,7 @@ import com.example.backend.notification.channel.NotificationChannelRepository;
 import com.example.backend.notification.channel.NotificationChannelService;
 import com.example.backend.notification.channel.dto.response.NotificationChannelResponse;
 import com.example.backend.user.User;
+import com.example.backend.user.UserRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class NotificationChannelServiceImp implements NotificationChannelService
 
     private final NotificationChannelRepository repository;
     private final EntityManager entityManager;
+    private final UserRepository userRepo;
 
 
     @Override
@@ -59,5 +61,18 @@ public class NotificationChannelServiceImp implements NotificationChannelService
                         .enabled(c.isEnabled())
                         .build())
                 .toList();
+    }
+
+    @Override
+    public void toggle(NotificationChannelName name, UUID userId) {
+        repository.findByChannelAndUserId(name, userId)
+                .ifPresentOrElse(
+                        channel -> channel.setEnabled(!channel.isEnabled()),
+                        () -> repository.save(NotificationChannel.builder()
+                                .user(userRepo.getReferenceById(userId))
+                                .channel(name)
+                                .enabled(true)
+                                .build())
+                );
     }
 }
