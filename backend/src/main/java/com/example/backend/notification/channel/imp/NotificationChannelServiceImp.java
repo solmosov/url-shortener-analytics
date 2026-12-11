@@ -64,6 +64,7 @@ public class NotificationChannelServiceImp implements NotificationChannelService
     }
 
     @Override
+    @Transactional
     public void toggle(NotificationChannelName name, UUID userId) {
         repository.findByChannelAndUserId(name, userId)
                 .ifPresentOrElse(

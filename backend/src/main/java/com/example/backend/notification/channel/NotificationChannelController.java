@@ -21,13 +21,15 @@ public class NotificationChannelController extends BaseEntity {
     private final NotificationChannelService service;
 
     @GetMapping
-    public ResponseEntity<List<NotificationChannelResponse>> getAll(){
+    public ResponseEntity<List<NotificationChannelResponse>> getAll() {
         return ResponseEntity.ok(service.getAll(SecurityUtil.getCurrentUserId()));
     }
 
-    @PutMapping
+    @PatchMapping("{name}/toggle")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void toggle(ToggleNotificationChannelRequest request){
-        service.toggle(request.name(), SecurityUtil.getCurrentUserId());
+    public void toggle(
+            @PathVariable("name") NotificationChannelName name
+    ) {
+        service.toggle(name, SecurityUtil.getCurrentUserId());
     }
 }
