@@ -4,8 +4,8 @@ import type { NotificationChannel } from '../types';
 export const notificationChannelsApi = {
   list: () => apiRequest<NotificationChannel[]>('/notification-channels', { method: 'GET' }),
 
-  setEnabled: (id: string, enabled: boolean) =>
-    apiRequest<NotificationChannel>(`/notification-channels/${id}`, {
+  setEnabled: (channelName: string, enabled: boolean) =>
+    apiRequest<NotificationChannel>(`/notification-channels/${channelName}`, {
       method: 'PATCH',
       body: { enabled },
     }),

@@ -18,18 +18,32 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { useMutationState } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { channelIds, channelLabels, eventDefinitions } from '../constants';
+import { useNotificationChannels } from '@/features/notification-channel/hooks/useNotificationChannels';
+import type { ChannelType } from '@/features/notification-channel/types';
 
 type PendingCell = { event: PreferenceEvent; channel: PreferenceChannel };
 
 export default function EventsSection() {
   const { data: preferences } = useNotificationPreferences();
+  const { channels, isLoading: channelsLoading, error: channelsError } = useNotificationChannels();
   const updateEventPreference = useUpdateEventPreference();
 
   const pendingCells = useMutationState({
     filters: { mutationKey: updateEventPreferenceKey, status: 'pending' },
     select: (mutation) => mutation.state.variables as PendingCell | undefined,
   });
+
+  const enabledByChannel = useMemo(
+    () => new Map<ChannelType, boolean>(channels.map((item) => [item.channel, item.enabled])),
+    [channels],
+  );
+
+  const channelsReady = !channelsLoading && !channelsError;
+
+  const isChannelEnabled = (channel: PreferenceChannel) =>
+    enabledByChannel.get(channel.toUpperCase() as ChannelType) ?? false;
 
   const isCellPending = (event: PreferenceEvent, channel: PreferenceChannel) =>
     pendingCells.some((cell) => cell?.event === event && cell?.channel === channel);
@@ -53,6 +67,7 @@ export default function EventsSection() {
             </Box>
           )}
         </Box>
+        {channelsError && <Alert severity="warning">Could not load channel status.</Alert>}
         {updateEventPreference.isError && (
           <Alert severity="error" onClose={() => updateEventPreference.reset()}>
             Could not update this preference. Please try again.
@@ -67,7 +82,7 @@ export default function EventsSection() {
               {channelIds.map((channel) => (
                 <TableCell key={channel} align="center">
                   {channelLabels[channel]}
-                  {!preferences.channels[channel].enabled && (
+                  {channelsReady && !isChannelEnabled(channel) && (
                     <Typography variant="caption" color="text.disabled" sx={{ display: 'block' }}>
                       Off
                     </Typography>
@@ -94,7 +109,7 @@ export default function EventsSection() {
                       <Box sx={{ position: 'relative', display: 'inline-flex' }}>
                         <Checkbox
                           checked={preferences.events[event.id]?.[channel] ?? false}
-                          disabled={!preferences.channels[channel].enabled || pending}
+                          disabled={!isChannelEnabled(channel) || pending}
                           onChange={(changeEvent) =>
                             updateEventPreference.mutate({
                               event: event.id,
