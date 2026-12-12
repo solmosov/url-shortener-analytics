@@ -10,6 +10,6 @@ public record ResolvedLink(
         Instant expiresAt
 ) {
     public boolean isExpired(){
-        return expiresAt != null && expiresAt.isAfter(Instant.now());
+        return expiresAt != null && expiresAt.isBefore(Instant.now());
     }
 }
