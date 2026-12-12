@@ -24,6 +24,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       SERVER_PORT: 8085
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
@@ -34,6 +36,7 @@ services:
       CLICK_HASH_SECRET: ${CLICK_HASH_SECRET}
       JWT_SECRET: ${JWT_SECRET}
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+      REDIS_HOST: redis
     expose:
       - "8085"
     mem_limit: 1g
@@ -60,6 +63,19 @@ services:
       RABBITMQ_DEFAULT_PASS: app
     volumes:
       - rabbit_data:/var/lib/rabbitmq
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:

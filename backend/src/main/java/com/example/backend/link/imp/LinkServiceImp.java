@@ -4,6 +4,7 @@ import com.example.backend.click.dto.response.ResolvedLink;
 import com.example.backend.link.Link;
 import com.example.backend.link.LinkRepository;
 import com.example.backend.link.LinkService;
+import com.example.backend.link.cache.LinkCache;
 import com.example.backend.link.dto.request.CreateLinkRequest;
 import com.example.backend.link.dto.response.LinkResponse;
 import com.example.backend.link.mapper.LinkMapper;
@@ -26,6 +27,7 @@ public class LinkServiceImp implements LinkService {
     private final LinkRepository linkRepo;
     private final LinkMapper mapper;
     private final UserRepository userRepo;
+    private final LinkCache linkCache;
 
     @Override
     public Page<LinkResponse> getAll(Pageable pageable) {
@@ -64,14 +66,25 @@ public class LinkServiceImp implements LinkService {
         var link = findByOwner(id);
         link.setActive(false);
         linkRepo.save(link);
+        linkCache.evict(link.getShortCode());
     }
 
     @Override
     public ResolvedLink resolve(String code) {
+        return linkCache.get(code)
+                .orElseGet(() -> loadAndCache(code));
+    }
+
+    private ResolvedLink loadAndCache(String code) {
         return linkRepo.findByShortCode(code)
-                .map(l -> new ResolvedLink(l.getUser().getId(), l.getId(), l.getOriginalUrl(), l.getExpiresAt()))
+                .map(l -> {
+                    var resolved = new ResolvedLink(l.getUser().getId(), l.getId(), l.getOriginalUrl(), l.getExpiresAt());
+                    linkCache.put(code, resolved);
+                    return resolved;
+                })
                 .orElse(null);
     }
+
     private Link findByOwner(UUID id) {
         return linkRepo.findByIdAndUserId(id, SecurityUtil.getCurrentUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
