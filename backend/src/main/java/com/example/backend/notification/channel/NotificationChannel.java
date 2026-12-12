@@ -33,4 +33,7 @@ public class NotificationChannel extends BaseEntity {
 
     @Column(name = "chat_id")
     private Long chatId;
+
+    @Column(name = "email", length = 80, unique = true)
+    private String email;
 }
