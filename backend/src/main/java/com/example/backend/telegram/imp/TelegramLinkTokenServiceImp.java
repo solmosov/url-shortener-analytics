@@ -1,5 +1,8 @@
 package com.example.backend.telegram.imp;
 
+import com.example.backend.notification.channel.NotificationChannel;
+import com.example.backend.notification.channel.NotificationChannelName;
+import com.example.backend.notification.channel.NotificationChannelRepository;
 import com.example.backend.telegram.TelegramLinkToken;
 import com.example.backend.telegram.TelegramLinkTokenRepository;
 import com.example.backend.telegram.TelegramLinkTokenService;
@@ -29,6 +32,7 @@ public class TelegramLinkTokenServiceImp implements TelegramLinkTokenService {
     private final TelegramLinkTokenRepository repository;
     private final UserRepository userRepo;
     private final SecureRandom secureRandom = new SecureRandom();
+    private final NotificationChannelRepository channelRepository;
 
     @Override
     @Transactional
@@ -48,8 +52,42 @@ public class TelegramLinkTokenServiceImp implements TelegramLinkTokenService {
         return new TelegramLinkTokenResult(token, expiresAt);
     }
 
+    @Override
+    @Transactional
+    public boolean connect(String token, Long chatId) {
+
+        if (token == null || token.isBlank()) {
+            return false;
+        }
+
+        TelegramLinkToken linkToken = repository.findByTokenHash(hash(token))
+                .filter(t -> t.getUsedAt() == null)
+                .filter(t -> t.getExpiresAt().isAfter(Instant.now()))
+                .orElse(null);
+
+        if (linkToken == null) {
+            return false;
+        }
+
+        UUID userId = linkToken.getUser().getId();
+
+        NotificationChannel channel = channelRepository.findByChannelAndUserId(NotificationChannelName.TELEGRAM, userId)
+                .orElseGet(() -> NotificationChannel.builder()
+                        .user(linkToken.getUser())
+                        .channel(NotificationChannelName.TELEGRAM)
+                        .build());
+
+        channel.setChatId(chatId);
+        channel.setEnabled(true);
+        channelRepository.save(channel);
+
+
+        linkToken.setUsedAt(Instant.now());
+        return true;
+    }
+
     private String hash(String token) {
-        try{
+        try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(token.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException ex) {
@@ -59,7 +97,8 @@ public class TelegramLinkTokenServiceImp implements TelegramLinkTokenService {
 
     private String generateToken() {
         byte[] bytes = new byte[TOKEN_BYTES];
-        secureRandom.nextBytes(bytes);;
+        secureRandom.nextBytes(bytes);
+        ;
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }

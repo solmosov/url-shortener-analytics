@@ -7,4 +7,6 @@ import java.util.UUID;
 public interface TelegramLinkTokenService {
 
     TelegramLinkTokenResult create(UUID userId);
+
+    boolean connect(String token, Long chatId);
 }
