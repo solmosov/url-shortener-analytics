@@ -58,6 +58,10 @@ springdoc:
 firebase:
   credentials-path: classpath:firebase-service-account.json
 
+telegram:
+  bot:
+    token: 9236276485:AAFsz3yJkdDVx-vspvt1dy4fb0SbhVseSdE
+
 server:
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:native}

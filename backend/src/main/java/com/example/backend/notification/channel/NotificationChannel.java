@@ -30,4 +30,7 @@ public class NotificationChannel extends BaseEntity {
     @Builder.Default
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
+
+    @Column(name = "telegram_id")
+    private Long telegramId;
 }
