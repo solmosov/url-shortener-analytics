@@ -1,6 +1,5 @@
 import { useNotificationChannels } from '@/features/notification-channel/hooks/useNotificationChannels';
 import BrowserChannel from '@/features/notifications/components/BrowserChannel';
-import DeliverySchedule from '@/features/notifications/components/DeliverySchedule';
 import EmailChannel from '@/features/notifications/components/EmailChannel';
 import EventsSection from '@/features/notifications/components/EventsSection';
 import TelegramChannel from '@/features/notifications/components/TelegramChannel';
@@ -8,7 +7,6 @@ import { useNotificationSettings } from '@/features/notifications/hooks/useNotif
 import { useSlowIndicator } from '@/hooks/useSlowIndicator';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
-import ScheduleIcon from '@mui/icons-material/Schedule';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
@@ -39,13 +37,7 @@ const tabs = [
     label: 'Events',
     icon: <NotificationsActiveOutlinedIcon fontSize="small" />,
     content: <EventsSection />,
-  },
-  {
-    value: 'schedule',
-    label: 'Delivery time',
-    icon: <ScheduleIcon fontSize="small" />,
-    content: <DeliverySchedule />,
-  },
+  }
 ] satisfies { value: string; label: string; icon: ReactNode; content: ReactNode }[];
 
 type TabValue = (typeof tabs)[number]['value'];
