@@ -36,6 +36,19 @@ spring:
           initial-interval: 2s
           multiplier: 3
           max-interval: 30s
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
 app:
   base-url: ${APP_BASE_URL}
   click:
