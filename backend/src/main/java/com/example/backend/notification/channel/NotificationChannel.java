@@ -31,6 +31,6 @@ public class NotificationChannel extends BaseEntity {
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
 
-    @Column(name = "telegram_id")
-    private Long telegramId;
+    @Column(name = "chat_id")
+    private Long chatId;
 }

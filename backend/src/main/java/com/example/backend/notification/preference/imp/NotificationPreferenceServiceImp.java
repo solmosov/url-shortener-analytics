@@ -88,7 +88,7 @@ public class NotificationPreferenceServiceImp implements NotificationPreferenceS
     private NotificationChannelSettings toSettings(NotificationChannelResponse channel) {
         var builder = NotificationChannelSettings.builder()
                 .id(channel.id())
-                .enabled(Boolean.TRUE.equals(channel.enabled()));
+                .enabled(channel.enabled());
 
         return switch (channel.channel()) {
             case TELEGRAM -> builder.connected(false).username(null).build();

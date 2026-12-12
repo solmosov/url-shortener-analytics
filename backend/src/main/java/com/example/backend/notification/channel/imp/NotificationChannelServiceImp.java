@@ -67,7 +67,9 @@ public class NotificationChannelServiceImp implements NotificationChannelService
                 .map(c -> NotificationChannelResponse.builder()
                         .id(c.getId())
                         .channel(c.getChannel())
+                        .chatId(c.getChatId())
                         .enabled(c.isEnabled())
+                        .connected(c.getChatId() != null)
                         .build())
                 .toList();
     }

@@ -41,7 +41,7 @@ public class TelegramNotificationSender implements NotificationSender {
 
     @Override
     public void send(NotificationChannel channel, NotificationContent content) {
-        Long telegramId = channel.getTelegramId();
+        Long telegramId = channel.getChatId();
 
         if(telegramId == null) return;
 

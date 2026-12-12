@@ -9,6 +9,8 @@ import java.util.UUID;
 public record NotificationChannelResponse(
         UUID id,
         NotificationChannelName channel,
-        Boolean enabled
+        Long chatId,
+        boolean enabled,
+        boolean connected
 ) {
 }
