@@ -35,8 +35,14 @@ public class NotificationChannelController extends BaseEntity {
         service.toggle(name, SecurityUtil.getCurrentUserId());
     }
 
-    @PostMapping("/telegram-connect")
+    @PostMapping("/telegram")
     public ResponseEntity<TelegramConnectResponse> telegramConnect(){
         return ResponseEntity.ok(service.telegramConnect(SecurityUtil.getCurrentUserId()));
+    }
+
+    @DeleteMapping("/telegram")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void telegramDisconnect(){
+        service.telegramDisConnect(SecurityUtil.getCurrentUserId());
     }
 }

@@ -13,4 +13,6 @@ public interface NotificationChannelService {
     void toggle(NotificationChannelName name, UUID userId);
 
     TelegramConnectResponse telegramConnect(UUID userId);
+
+    void telegramDisConnect(UUID userId);
 }

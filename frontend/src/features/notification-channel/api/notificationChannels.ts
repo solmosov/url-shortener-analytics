@@ -8,7 +8,7 @@ export const notificationChannelsApi = {
     apiRequest<void>(`/notification-channels/${channel}/toggle`, { method: 'PATCH' }),
 
   telegramConnect: () =>
-    apiRequest<TelegramConnectLink>('/notification-channels/telegram-connect', { method: 'POST' }),
+    apiRequest<TelegramConnectLink>('/notification-channels/telegram', { method: 'POST' }),
   telegramDisconnect: () => apiRequest<void>('/notification-channels/telegram', { method: 'DELETE' }),
 
 };

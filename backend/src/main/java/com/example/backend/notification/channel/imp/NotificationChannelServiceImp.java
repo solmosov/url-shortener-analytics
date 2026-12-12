@@ -98,4 +98,15 @@ public class NotificationChannelServiceImp implements NotificationChannelService
                 .expiresAt(linkToken.expiresAt())
                 .build();
     }
+
+    @Override
+    @Transactional
+    public void telegramDisConnect(UUID userId) {
+        repository.findByChannelAndUserId(NotificationChannelName.TELEGRAM, userId)
+                .ifPresent(channel -> {
+                    channel.setChatId(null);
+                    channel.setEnabled(false);
+                });
+
+    }
 }
