@@ -76,6 +76,13 @@ export default function EmailChannel() {
     );
   };
 
+  const handleDisconnect = () => {
+    void runRequest(
+      () => notificationChannelsApi.emailDisconnect(),
+      'Failed to disconnect email.',
+    );
+  };
+
   return (
     <ChannelCard
       icon={<EmailOutlinedIcon />}
@@ -86,7 +93,7 @@ export default function EmailChannel() {
       toggleDisabled={!connected || pending}
       status={status}
     >
-      <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+      <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', mb: 2 }}>
         <TextField
           size="small"
           type="email"
@@ -106,6 +113,18 @@ export default function EmailChannel() {
           Save
         </Button>
       </Box>
+      {connected && (
+        <Button
+          type="button"
+          variant="outlined"
+          color="error"
+          onClick={handleDisconnect}
+          disabled={pending}
+          sx={{ height: 40 }}
+        >
+          Disconnect
+        </Button>
+      )}
     </ChannelCard>
   );
 }

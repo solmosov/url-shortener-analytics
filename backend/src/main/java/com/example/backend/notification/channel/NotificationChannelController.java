@@ -53,4 +53,9 @@ public class NotificationChannelController extends BaseEntity {
     ){
         service.emailConnect(SecurityUtil.getCurrentUserId(), request.email());
     }
+
+    @DeleteMapping("/email")
+    public void emailDisconnect(){
+        service.emailDisconnect(SecurityUtil.getCurrentUserId());
+    }
 }

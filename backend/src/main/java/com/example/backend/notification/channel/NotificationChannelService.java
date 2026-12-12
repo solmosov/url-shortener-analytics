@@ -17,4 +17,6 @@ public interface NotificationChannelService {
     void telegramDisConnect(UUID userId);
 
     void emailConnect(UUID userId, String email);
+
+    void emailDisconnect(UUID userId);
 }

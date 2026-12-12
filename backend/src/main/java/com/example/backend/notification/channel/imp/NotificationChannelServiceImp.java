@@ -114,15 +114,25 @@ public class NotificationChannelServiceImp implements NotificationChannelService
 
     @Override
     public void emailConnect(UUID userId, String email) {
-        NotificationChannel channel =  repository.findByChannelAndUserId(NotificationChannelName.EMAIL, userId)
-                        .orElse(NotificationChannel.builder()
-                                .user(userRepo.getReferenceById(userId))
-                                .channel(NotificationChannelName.EMAIL)
-                                .build());
+        NotificationChannel channel = repository.findByChannelAndUserId(NotificationChannelName.EMAIL, userId)
+                .orElse(NotificationChannel.builder()
+                        .user(userRepo.getReferenceById(userId))
+                        .channel(NotificationChannelName.EMAIL)
+                        .build());
 
         channel.setEnabled(true);
         channel.setEmail(email);
 
         repository.save(channel);
+    }
+
+    @Override
+    @Transactional
+    public void emailDisconnect(UUID userId) {
+        repository.findByChannelAndUserId(NotificationChannelName.EMAIL, userId)
+                .ifPresent(channel -> {
+                    channel.setEmail(null);
+                    channel.setEnabled(false);
+                });
     }
 }

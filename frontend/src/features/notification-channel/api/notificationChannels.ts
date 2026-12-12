@@ -16,5 +16,6 @@ export const notificationChannelsApi = {
       method: 'POST',
       body: { email },
     }),
+  emailDisconnect: () => apiRequest<void>('/notification-channels/email', { method: 'DELETE' }),
 
 };
