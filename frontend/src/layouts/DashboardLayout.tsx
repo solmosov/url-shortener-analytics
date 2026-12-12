@@ -18,7 +18,7 @@ export default function DashboardLayout() {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <PrimaryAppBar onMenuClick={handleToggle} />
+      <PrimaryAppBar mobileOpen={mobileOpen} onMenuClick={handleToggle} />
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <Box component="main" sx={{ flexGrow: 1, p: 3, minWidth: 0 }}>
         <Toolbar />
