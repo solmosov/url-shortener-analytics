@@ -53,7 +53,7 @@ export default function TelegramConnectDialog({ onClose, onConnected }: Props) {
       try {
         const channels = await notificationChannelsApi.list();
         const telegram = channels.find((item) => item.channel === 'TELEGRAM');
-        if (telegram?.connected) {
+        if (telegram?.telegram_connected) {
           window.clearInterval(interval);
           onConnected();
           onClose();

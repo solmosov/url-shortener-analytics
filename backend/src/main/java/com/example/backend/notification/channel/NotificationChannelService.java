@@ -15,4 +15,6 @@ public interface NotificationChannelService {
     TelegramConnectResponse telegramConnect(UUID userId);
 
     void telegramDisConnect(UUID userId);
+
+    void emailConnect(UUID userId, String email);
 }

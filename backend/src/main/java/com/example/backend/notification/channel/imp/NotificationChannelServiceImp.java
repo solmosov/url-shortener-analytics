@@ -69,7 +69,8 @@ public class NotificationChannelServiceImp implements NotificationChannelService
                         .channel(c.getChannel())
                         .chatId(c.getChatId())
                         .enabled(c.isEnabled())
-                        .connected(c.getChatId() != null)
+                        .telegramConnected(c.getChatId() != null)
+                        .emailConnected(c.getEmail() != null)
                         .build())
                 .toList();
     }
@@ -108,5 +109,15 @@ public class NotificationChannelServiceImp implements NotificationChannelService
                     channel.setEnabled(false);
                 });
 
+    }
+
+    @Override
+    public void emailConnect(UUID userId, String email) {
+        repository.save(NotificationChannel.builder()
+                .user(userRepo.getReferenceById(userId))
+                .channel(NotificationChannelName.EMAIL)
+                .enabled(true)
+                .email(email)
+                .build());
     }
 }

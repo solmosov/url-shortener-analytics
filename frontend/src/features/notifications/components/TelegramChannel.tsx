@@ -18,7 +18,7 @@ export default function TelegramChannel() {
 
   if (isLoading) return null;
 
-  const connected = channel?.connected ?? false;
+  const connected = channel?.telegram_connected ?? false;
   const active = connected && (channel?.enabled ?? false);
   const pending = toggle.isPending || disconnect.isPending;
 

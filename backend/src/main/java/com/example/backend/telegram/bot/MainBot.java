@@ -22,7 +22,7 @@ public class MainBot {
         );
 
         String text = connected
-                ? "Your Telegram account has been connected. You can return to the website."
+                ? "Your Telegram account has been telegramConnected. You can return to the website."
                 : "This link is invalid or has expired. Please get a new link from the website.";
 
         context.reply(text).send();

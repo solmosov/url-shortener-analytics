@@ -11,6 +11,7 @@ public record NotificationChannelResponse(
         NotificationChannelName channel,
         Long chatId,
         boolean enabled,
-        boolean connected
+        boolean telegramConnected,
+        boolean emailConnected
 ) {
 }

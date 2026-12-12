@@ -5,7 +5,8 @@ export interface NotificationChannel {
   channel: ChannelType;
   chat_id: string;
   enabled: boolean;
-  connected: boolean
+  telegram_connected: boolean;
+  email_connected: boolean;
 }
 
 export interface TelegramConnectLink {

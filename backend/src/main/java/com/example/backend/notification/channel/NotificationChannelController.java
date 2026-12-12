@@ -1,6 +1,7 @@
 package com.example.backend.notification.channel;
 
 import com.example.backend.common.entity.BaseEntity;
+import com.example.backend.notification.channel.dto.request.EmailConnectRequest;
 import com.example.backend.notification.channel.dto.request.ToggleNotificationChannelRequest;
 import com.example.backend.notification.channel.dto.response.NotificationChannelResponse;
 import com.example.backend.notification.channel.dto.response.TelegramConnectResponse;
@@ -44,5 +45,12 @@ public class NotificationChannelController extends BaseEntity {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void telegramDisconnect(){
         service.telegramDisConnect(SecurityUtil.getCurrentUserId());
+    }
+
+    @PostMapping("/email")
+    public void emailConnect(
+            @RequestBody EmailConnectRequest request
+    ){
+        service.emailConnect(SecurityUtil.getCurrentUserId(), request.email());
     }
 }
