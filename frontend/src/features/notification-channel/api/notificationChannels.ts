@@ -11,4 +11,10 @@ export const notificationChannelsApi = {
     apiRequest<TelegramConnectLink>('/notification-channels/telegram', { method: 'POST' }),
   telegramDisconnect: () => apiRequest<void>('/notification-channels/telegram', { method: 'DELETE' }),
 
+  emailConnect: (email: string) =>
+    apiRequest<void>('/notification-channels/email', {
+      method: 'POST',
+      body: { email },
+    }),
+
 };
