@@ -31,4 +31,10 @@ public class DeviceServiceImp implements DeviceService {
 
         deviceRepo.save(device);
     }
+
+    @Override
+    public void unregister(UUID userId, String token) {
+        deviceRepo.findByUserIdAndPushToken(userId, token)
+                .ifPresent(d -> d.setActive(false));
+    }
 }
