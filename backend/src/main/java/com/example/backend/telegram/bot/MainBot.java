@@ -11,7 +11,10 @@ public class MainBot {
 
     @CommandHandler("/start")
     public void start(BotContext context){
-        context.reply("Welcome to bot")
+
+        String token = context.deepLinkParam();
+
+        context.reply("Welcome to bot secret key: " + token)
                 .send();
     }
 }
