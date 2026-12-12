@@ -7,6 +7,7 @@ import com.example.backend.notification.device.DeviceService;
 import com.example.backend.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -19,13 +20,15 @@ public class DeviceServiceImp implements DeviceService {
 
     @Override
     public void register(UUID userId, String token, DevicePlatform platform) {
-        Device newDevice = Device.builder()
-                .user(userRepo.getReferenceById(userId))
-                .platform(platform)
-                .pushToken(token)
-                .isActive(true)
-                .build();
+        Device device = deviceRepo.findByUserIdAndPushToken(userId, token)
+                .orElseGet(() -> Device.builder()
+                        .user(userRepo.getReferenceById(userId))
+                        .pushToken(token)
+                        .build());
 
-        deviceRepo.save(newDevice);
+        device.setPlatform(platform);
+        device.setActive(true);
+
+        deviceRepo.save(device);
     }
 }
