@@ -3,9 +3,11 @@ package com.example.backend.notification.channel;
 import com.example.backend.common.entity.BaseEntity;
 import com.example.backend.notification.channel.dto.request.ToggleNotificationChannelRequest;
 import com.example.backend.notification.channel.dto.response.NotificationChannelResponse;
+import com.example.backend.notification.channel.dto.response.TelegramConnectResponse;
 import com.example.backend.security.SecurityUtil;
 import com.google.monitoring.v3.UpdateNotificationChannelRequest;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,5 +33,10 @@ public class NotificationChannelController extends BaseEntity {
             @PathVariable("name") NotificationChannelName name
     ) {
         service.toggle(name, SecurityUtil.getCurrentUserId());
+    }
+
+    @PostMapping("/telegram-connect")
+    public ResponseEntity<TelegramConnectResponse> telegramConnect(){
+        return ResponseEntity.ok(service.telegramConnect(SecurityUtil.getCurrentUserId()));
     }
 }

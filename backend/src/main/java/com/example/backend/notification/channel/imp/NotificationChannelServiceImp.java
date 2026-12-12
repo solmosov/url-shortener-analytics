@@ -5,10 +5,14 @@ import com.example.backend.notification.channel.NotificationChannelName;
 import com.example.backend.notification.channel.NotificationChannelRepository;
 import com.example.backend.notification.channel.NotificationChannelService;
 import com.example.backend.notification.channel.dto.response.NotificationChannelResponse;
+import com.example.backend.notification.channel.dto.response.TelegramConnectResponse;
+import com.example.backend.telegram.TelegramLinkTokenService;
+import com.example.backend.telegram.dto.internal.TelegramLinkTokenResult;
 import com.example.backend.user.User;
 import com.example.backend.user.UserRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +30,11 @@ public class NotificationChannelServiceImp implements NotificationChannelService
     private final NotificationChannelRepository repository;
     private final EntityManager entityManager;
     private final UserRepository userRepo;
+    private final TelegramLinkTokenService linkTokenService;
+
+
+    @Value("${telegram.bot.username}")
+    private String MAIN_BOT_USERNAME;
 
 
     @Override
@@ -75,5 +84,16 @@ public class NotificationChannelServiceImp implements NotificationChannelService
                                 .enabled(true)
                                 .build())
                 );
+    }
+
+    @Override
+    public TelegramConnectResponse telegramConnect(UUID userId) {
+        TelegramLinkTokenResult linkToken = linkTokenService.create(userId);
+        String url = "https://t.me/%s?start=%s".formatted(MAIN_BOT_USERNAME, linkToken.token());
+
+        return TelegramConnectResponse.builder()
+                .url(url)
+                .expiresAt(linkToken.expiresAt())
+                .build();
     }
 }
