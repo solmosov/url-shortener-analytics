@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface Props {
   onClose: () => void;
-  onConnected: (username: string | null) => void;
+  onConnected: () => void;
 }
 
 export default function TelegramConnectDialog({ onClose, onConnected }: Props) {
@@ -55,7 +55,7 @@ export default function TelegramConnectDialog({ onClose, onConnected }: Props) {
         const telegram = channels.find((item) => item.channel === 'TELEGRAM');
         if (telegram?.connected) {
           window.clearInterval(interval);
-          onConnected(null);
+          onConnected();
           onClose();
         }
       } catch {

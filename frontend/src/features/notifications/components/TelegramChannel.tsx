@@ -1,26 +1,29 @@
+import { useChannel } from '@/features/notification-channel/hooks/useChannel';
+import { useDisconnectTelegram } from '@/features/notification-channel/hooks/useDisconnectTelegram';
 import TelegramIcon from '@mui/icons-material/Telegram';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNotificationSettings } from '../hooks/useNotificationSettings';
 import ChannelCard, { type ChannelStatus } from './ChannelCard';
 import TelegramConnectDialog from './TelegramConnectDialog';
 
 export default function TelegramChannel() {
-  const { settings, updateChannel } = useNotificationSettings();
+  const { channel, isLoading, toggle } = useChannel('TELEGRAM');
+  const disconnect = useDisconnectTelegram();
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  if (!settings) return null;
+  if (isLoading) return null;
 
-  const { enabled, connected, username } = settings.channels.telegram;
+  const connected = channel?.connected ?? false;
+  const active = connected && (channel?.enabled ?? false);
+  const pending = toggle.isPending || disconnect.isPending;
 
   let status: ChannelStatus = { label: 'Not connected', color: 'default' };
-  if (connected) status = enabled ? { label: 'Active', color: 'success' } : { label: 'Off', color: 'default' };
-
-  const handleDisconnect = () => {
-    updateChannel('telegram', { connected: false, enabled: false, username: null });
-  };
+  if (connected) status = active ? { label: 'Active', color: 'success' } : { label: 'Off', color: 'default' };
 
   return (
     <>
@@ -28,17 +31,20 @@ export default function TelegramChannel() {
         icon={<TelegramIcon />}
         title="Telegram"
         description="Get messages from our bot in your Telegram chat."
-        enabled={connected && enabled}
-        onToggle={(checked) => updateChannel('telegram', { enabled: checked })}
-        toggleDisabled={!connected}
+        enabled={active}
+        onToggle={() => toggle.mutate('TELEGRAM')}
+        toggleDisabled={!connected || pending}
         status={status}
       >
+        {(toggle.isError || disconnect.isError) && (
+          <Alert severity="error">Could not update the channel. Please try again.</Alert>
+        )}
         {connected ? (
           <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
             <Typography variant="body2" color="text.secondary">
-              {username ? `Connected as ${username}` : 'Telegram account connected'}
+              Telegram account connected
             </Typography>
-            <Button size="small" color="error" onClick={handleDisconnect}>
+            <Button size="small" color="error" disabled={pending} onClick={() => disconnect.mutate()}>
               Disconnect
             </Button>
           </Box>
@@ -52,7 +58,7 @@ export default function TelegramChannel() {
       {dialogOpen && (
         <TelegramConnectDialog
           onClose={() => setDialogOpen(false)}
-          onConnected={(name) => updateChannel('telegram', { connected: true, enabled: true, username: name })}
+          onConnected={() => void queryClient.invalidateQueries()}
         />
       )}
     </>
