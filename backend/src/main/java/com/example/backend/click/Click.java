@@ -66,6 +66,8 @@ public class Click extends BaseEntity {
     @Column(name = "is_bot", nullable = false)
     private boolean isBot;
 
+    @Column(name = "stream_id", length = 64, unique = true, updatable = false)
+    private String streamId;
 
     @PrePersist
     void prePersist(){

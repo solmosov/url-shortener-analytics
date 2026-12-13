@@ -1,6 +1,6 @@
 package com.example.backend.redirect;
 
-import com.example.backend.click.ClickRecorder;
+import com.example.backend.click.cache.ClickRecorder;
 import com.example.backend.click.dto.internal.ClickContext;
 import com.example.backend.click.dto.response.ResolvedLink;
 import com.example.backend.link.LinkService;

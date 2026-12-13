@@ -5,7 +5,9 @@ import com.example.backend.link.LinkRepository;
 import com.example.backend.notification.messaging.ClickMilestoneEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.Set;
 import java.util.UUID;
@@ -18,17 +20,22 @@ public class ClickCounterService {
 
     private final LinkRepository linkRepo;
     private final RabbitTemplate rabbitTemplate;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public void registerClick(UUID ownerId, UUID linkId){
+    public void registerClick(UUID ownerId, UUID linkId, int delta) {
 
-        int total = linkRepo.incrementAndGetTotalClick(linkId);
+        int total = linkRepo.addAndGetTotalClick(linkId, delta);
+        int previous = total - delta;
 
-        if(MILESTONES.contains(total)){
-            rabbitTemplate.convertAndSend(
-                    RabbitConfig.EXCHANGE,
-                    RabbitConfig.ROUTING_KEY,
-                    new ClickMilestoneEvent(ownerId, linkId, total)
-            );
-        }
+        MILESTONES.stream()
+                .filter(milestone -> previous < milestone && total >= milestone)
+                .forEach(milestone -> eventPublisher.publishEvent(
+                        new ClickMilestoneEvent(ownerId, linkId, milestone)
+                ));
+    }
+
+    @TransactionalEventListener
+    public void publishMilestone(ClickMilestoneEvent event) {
+        rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.ROUTING_KEY, event);
     }
 }

@@ -62,4 +62,8 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
     @Transactional
     @Query("update Link l set l.expiredNotifiedAt = :at where l.id in :ids")
     void markExpiringNotified(@Param("ids") List<UUID> ids, @Param("at") Instant at);
+
+
+    @Query(value = "update links set total_click = total_click + :delta where id = :id returning total_click", nativeQuery = true)
+    int addAndGetTotalClick(@Param("id") UUID id, @Param("delta") int delta);
 }

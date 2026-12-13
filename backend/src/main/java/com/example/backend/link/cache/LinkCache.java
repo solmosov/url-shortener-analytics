@@ -36,7 +36,7 @@ public class LinkCache {
 
     public void put(String code, ResolvedLink link){
         try{
-            redis.opsForValue().set(PREFIX + code, jsonMapper.writeValueAsString(link));
+            redis.opsForValue().set(PREFIX + code, jsonMapper.writeValueAsString(link), TTL);
         }catch (DataAccessException | JacksonException ex){
             log.warn("Cache write failed for code {}", code, ex);
         }

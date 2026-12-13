@@ -67,10 +67,22 @@ services:
   redis:
     image: redis:8-alpine
     container_name: redis
+    restart: unless-stopped
     ports:
       - "127.0.0.1:6379:6379"
-    restart: unless-stopped
-    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - volatile-lru
+    volumes:
+      - redis_data:/data
+    mem_limit: 1g
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -81,3 +93,4 @@ volumes:
   pgdata:
     driver: local
   rabbit_data:
+  redis_data:

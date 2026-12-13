@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public interface ClickRepository extends JpaRepository<Click, UUID> {
@@ -164,4 +165,7 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
           and c.is_bot = false
         """, nativeQuery = true)
     Instant findFirstClickAt(@Param("ownerId") UUID ownerId);
+
+    @Query("select c.streamId from Click c where c.streamId in :ids")
+    Set<String> findExistingStreamIds(@Param("ids") Set<String> ids);
 }
