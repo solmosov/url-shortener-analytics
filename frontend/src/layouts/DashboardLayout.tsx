@@ -1,5 +1,5 @@
+import { useChannel } from '@/features/notification-channel/hooks/useChannel';
 import { useForegroundPush } from '@/features/notification-devices/hooks/usePushSubscription';
-import { useNotificationSettings } from '@/features/notifications/hooks/useNotificationSettings';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import { useState } from 'react';
@@ -12,9 +12,9 @@ export default function DashboardLayout() {
 
   const handleToggle = () => setMobileOpen((prev) => !prev);
 
-  const { settings } = useNotificationSettings();
+  const { channel: pushChannel } = useChannel('PUSH');
 
-  useForegroundPush(Boolean(settings?.channels.push.enabled));
+  useForegroundPush(Boolean(pushChannel?.enabled));
 
   return (
     <Box sx={{ display: 'flex' }}>

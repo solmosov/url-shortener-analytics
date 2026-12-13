@@ -1,4 +1,3 @@
-import { notificationsApi } from '@/features/notifications/api/notifications';
 import { getSupportedMessaging } from '@/lib/firebase';
 import { deleteToken, getToken, onMessage } from 'firebase/messaging';
 import { useEffect, useState } from 'react';
@@ -53,7 +52,7 @@ export function usePushSubscription() {
           vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
           serviceWorkerRegistration: registration,
         });
-        if (token) await notificationsApi.unregisterPushToken(token);
+        if (token) await notificationDevicesApi.unregisterPushToken(token);
       }
       await deleteToken(messaging);
     } catch {
