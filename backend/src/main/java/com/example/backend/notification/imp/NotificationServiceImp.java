@@ -25,6 +25,7 @@ public class NotificationServiceImp implements NotificationService {
                         .content(n.getContent())
                         .sentAt(n.getSentAt())
                         .createdAt(n.getCreatedAt())
+                        .readAt(n.getReadAt())
                         .build());
     }
 }

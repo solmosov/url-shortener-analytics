@@ -11,6 +11,7 @@ public record NotificationResponse(
         String title,
         String content,
         Instant sentAt,
-        Instant createdAt
+        Instant createdAt,
+        Instant readAt
 ) {
 }
