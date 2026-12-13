@@ -1,5 +1,8 @@
+import CheckIcon from '@mui/icons-material/Check';
+import DoneAllIcon from '@mui/icons-material/DoneAll';
 import Box from '@mui/material/Box';
-import ListItemButton from '@mui/material/ListItemButton';
+import Button from '@mui/material/Button';
+import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import type { AppNotification } from '../types';
 
@@ -8,37 +11,64 @@ interface Props {
   onRead: (id: string) => void;
 }
 
+const relativeFormat = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
+
+function formatRelative(value: string) {
+  const minutes = Math.round((Date.parse(value) - Date.now()) / 60_000);
+  if (Math.abs(minutes) < 60) return relativeFormat.format(minutes, 'minute');
+
+  const hours = Math.round(minutes / 60);
+  if (Math.abs(hours) < 24) return relativeFormat.format(hours, 'hour');
+
+  return relativeFormat.format(Math.round(hours / 24), 'day');
+}
+
 export default function NotificationItem({ item, onRead }: Props) {
   const unread = !item.read_at;
 
   return (
-    <ListItemButton
+    <ListItem
       divider
-      onClick={() => unread && onRead(item.id)}
-      sx={{ alignItems: 'flex-start', gap: 1.5, bgcolor: unread ? 'action.hover' : 'transparent' }}
+      sx={{
+        display: 'block',
+        px: 2,
+        py: 1.5,
+        borderLeft: 4,
+        borderLeftColor: unread ? 'primary.main' : 'transparent',
+        bgcolor: unread ? 'action.hover' : 'transparent',
+      }}
     >
-      <Box
-        aria-label={unread ? 'Unread' : undefined}
-        sx={{
-          width: 8,
-          height: 8,
-          mt: 1,
-          flexShrink: 0,
-          borderRadius: '50%',
-          bgcolor: unread ? 'primary.main' : 'transparent',
-        }}
-      />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="body2" sx={{ fontWeight: unread ? 700 : 500 }}>
-          {item.title}
+      <Typography
+        variant="body2"
+        color={unread ? 'text.primary' : 'text.secondary'}
+        sx={{ fontWeight: unread ? 700 : 500 }}
+      >
+        {item.title}
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+        {item.content}
+      </Typography>
+
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 32, mt: 0.5 }}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          title={new Date(item.sent_at).toLocaleString('en-US')}
+        >
+          {formatRelative(item.sent_at)}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
-          {item.content}
-        </Typography>
-        <Typography variant="caption" color="text.disabled">
-          {new Date(item.sent_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
-        </Typography>
+
+        {unread ? (
+          <Button size="small" variant="outlined" startIcon={<CheckIcon />} onClick={() => onRead(item.id)}>
+            Mark as read
+          </Button>
+        ) : (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.disabled' }}>
+            <DoneAllIcon fontSize="small" />
+            <Typography variant="caption">Read</Typography>
+          </Box>
+        )}
       </Box>
-    </ListItemButton>
+    </ListItem>
   );
 }
