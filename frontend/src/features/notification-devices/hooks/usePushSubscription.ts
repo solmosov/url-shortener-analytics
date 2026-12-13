@@ -1,6 +1,7 @@
 import { getSupportedMessaging } from '@/lib/firebase';
-import { deleteToken, getToken, onMessage } from 'firebase/messaging';
-import { useEffect, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { deleteToken, getToken, onMessage, type Messaging } from 'firebase/messaging';
+import { useEffect } from 'react';
 import { notificationDevicesApi } from '../api/notificationDevices';
 
 const SW_PATH = '/firebase-messaging-sw.js';
@@ -11,58 +12,63 @@ const registerServiceWorker = async () => {
   return registration;
 };
 
+const getPushToken = (messaging: Messaging, registration: ServiceWorkerRegistration) =>
+  getToken(messaging, {
+    vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
+    serviceWorkerRegistration: registration,
+  });
+
+const enablePush = async () => {
+  const messaging = await getSupportedMessaging();
+  if (!messaging) throw new Error('Push notifications are not supported in this browser.');
+
+  const registration = await registerServiceWorker();
+  const token = await getPushToken(messaging, registration);
+  if (!token) throw new Error('Could not get a push token.');
+
+  await notificationDevicesApi.registerPushToken(token);
+};
+
+const disablePush = async () => {
+  const messaging = await getSupportedMessaging();
+  if (!messaging) return;
+
+  const registration = await navigator.serviceWorker.getRegistration(SW_PATH);
+  if (registration) {
+    const token = await getPushToken(messaging, registration);
+    if (token) await notificationDevicesApi.unregisterPushToken(token);
+  }
+  await deleteToken(messaging);
+};
+
 export function usePushSubscription() {
-  const [isPending, setIsPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const subscribeMutation = useMutation({ mutationFn: enablePush });
+  const unsubscribeMutation = useMutation({ mutationFn: disablePush });
 
   const subscribe = async () => {
-    setIsPending(true);
-    setError(null);
     try {
-      const messaging = await getSupportedMessaging();
-      if (!messaging) throw new Error('Push notifications are not supported in this browser.');
-
-      const registration = await registerServiceWorker();
-      const token = await getToken(messaging, {
-        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
-        serviceWorkerRegistration: registration,
-      });
-      if (!token) throw new Error('Could not get a push token.');
-
-      await notificationDevicesApi.registerPushToken(token);
+      await subscribeMutation.mutateAsync();
       return true;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not enable push notifications.');
+    } catch {
       return false;
-    } finally {
-      setIsPending(false);
     }
   };
 
   const unsubscribe = async () => {
-    setIsPending(true);
-    setError(null);
+    subscribeMutation.reset();
     try {
-      const messaging = await getSupportedMessaging();
-      if (!messaging) return;
-
-      const registration = await navigator.serviceWorker.getRegistration(SW_PATH);
-      if (registration) {
-        const token = await getToken(messaging, {
-          vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
-          serviceWorkerRegistration: registration,
-        });
-        if (token) await notificationDevicesApi.unregisterPushToken(token);
-      }
-      await deleteToken(messaging);
+      await unsubscribeMutation.mutateAsync();
     } catch {
       return;
-    } finally {
-      setIsPending(false);
     }
   };
 
-  return { subscribe, unsubscribe, isPending, error };
+  return {
+    subscribe,
+    unsubscribe,
+    isPending: subscribeMutation.isPending || unsubscribeMutation.isPending,
+    error: subscribeMutation.error?.message ?? null,
+  };
 }
 
 export function useForegroundPush(enabled: boolean) {

@@ -9,6 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import ChannelCard, { type ChannelStatus } from './ChannelCard';
 import TelegramConnectDialog from './TelegramConnectDialog';
+import { invalidateChannelQueries } from '@/features/notification-channel/hooks/invalidateChannelQueries';
 
 export default function TelegramChannel() {
   const { channel, isLoading, toggle } = useChannel('TELEGRAM');
@@ -58,7 +59,7 @@ export default function TelegramChannel() {
       {dialogOpen && (
         <TelegramConnectDialog
           onClose={() => setDialogOpen(false)}
-          onConnected={() => void queryClient.invalidateQueries()}
+          onConnected={() => void invalidateChannelQueries(queryClient)}
         />
       )}
     </>

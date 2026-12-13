@@ -1,86 +1,66 @@
-import { notificationChannelsApi } from '@/features/notification-channel/api/notificationChannels';
-import type { NotificationChannel } from '@/features/notification-channel/types';
+import { useConnectEmail, useDisconnectEmail } from '@/features/notification-channel/hooks/useEmailChannel';
+import { useNotificationChannels } from '@/features/notification-channel/hooks/useNotificationChannels';
+import { useToggleNotificationChannel } from '@/features/notification-channel/hooks/useToggleNotificationChannel';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
-import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import ChannelCard, { type ChannelStatus } from './ChannelCard';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function EmailChannel() {
-  const [channel, setChannel] = useState<NotificationChannel | null>(null);
+  const { channels, isLoading, error } = useNotificationChannels();
+  const connect = useConnectEmail();
+  const disconnect = useDisconnectEmail();
+  const toggle = useToggleNotificationChannel();
   const [draft, setDraft] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [pending, setPending] = useState(false);
-  const [requestError, setRequestError] = useState<string | null>(null);
 
-  const load = useCallback(
-    () =>
-      notificationChannelsApi.list().then((channels) => {
-        setChannel(channels.find((item) => item.channel === 'EMAIL') ?? null);
-      }),
-    [],
-  );
+  if (isLoading) return null;
 
-  useEffect(() => {
-    load()
-      .catch(() => setRequestError('Failed to load email settings.'))
-      .finally(() => setLoading(false));
-  }, [load]);
-
-  if (loading) return null;
-
+  const channel = channels.find((item) => item.channel === 'EMAIL');
   const address = channel?.email ?? '';
   const connected = channel?.email_connected ?? false;
   const enabled = connected && (channel?.enabled ?? false);
+  const pending = connect.isPending || disconnect.isPending || toggle.isPending;
   const value = draft ?? address;
   const trimmed = value.trim();
   const valid = emailPattern.test(trimmed);
   const dirty = draft !== null && trimmed !== address;
   const showError = draft !== null && trimmed !== '' && !valid;
 
+  let requestError: string | null = null;
+  if (error) requestError = 'Failed to load email settings.';
+  if (connect.isError) requestError = 'Failed to save email. Please try again.';
+  if (toggle.isError) requestError = 'Failed to update email notifications.';
+  if (disconnect.isError) requestError = 'Failed to disconnect email.';
+
   let status: ChannelStatus = { label: 'No address', color: 'default' };
   if (connected) status = enabled ? { label: 'Active', color: 'success' } : { label: 'Off', color: 'default' };
   else if (address) status = { label: 'Not connected', color: 'default' };
 
-  const runRequest = async (request: () => Promise<void>, errorMessage: string) => {
-    setPending(true);
-    setRequestError(null);
-
-    try {
-      await request();
-      await load();
-      setDraft(null);
-    } catch {
-      setRequestError(errorMessage);
-    } finally {
-      setPending(false);
-    }
+  const resetErrors = () => {
+    connect.reset();
+    disconnect.reset();
+    toggle.reset();
   };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!dirty || !valid || pending) return;
-    void runRequest(
-      () => notificationChannelsApi.emailConnect(trimmed),
-      'Failed to save email. Please try again.',
-    );
+    resetErrors();
+    connect.mutate(trimmed, { onSuccess: () => setDraft(null) });
   };
 
   const handleToggle = () => {
-    void runRequest(
-      () => notificationChannelsApi.toggle('EMAIL'),
-      'Failed to update email notifications.',
-    );
+    resetErrors();
+    toggle.mutate('EMAIL');
   };
 
   const handleDisconnect = () => {
-    void runRequest(
-      () => notificationChannelsApi.emailDisconnect(),
-      'Failed to disconnect email.',
-    );
+    resetErrors();
+    disconnect.mutate(undefined, { onSuccess: () => setDraft(null) });
   };
 
   return (
@@ -103,13 +83,13 @@ export default function EmailChannel() {
           disabled={pending}
           onChange={(event) => {
             setDraft(event.target.value);
-            setRequestError(null);
+            resetErrors();
           }}
           error={showError || requestError !== null}
           helperText={showError ? 'Enter a valid email address' : (requestError ?? undefined)}
           sx={{ flex: 1, maxWidth: 360 }}
         />
-        <Button type="submit" variant="contained" loading={pending} disabled={!dirty || !valid} sx={{ height: 40 }}>
+        <Button type="submit" variant="contained" loading={connect.isPending} disabled={!dirty || !valid || pending} sx={{ height: 40 }}>
           Save
         </Button>
       </Box>
@@ -119,6 +99,7 @@ export default function EmailChannel() {
           variant="outlined"
           color="error"
           onClick={handleDisconnect}
+          loading={disconnect.isPending}
           disabled={pending}
           sx={{ height: 40 }}
         >

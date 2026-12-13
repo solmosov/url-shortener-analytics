@@ -1,5 +1,7 @@
-import { notificationChannelsApi } from '@/features/notification-channel/api/notificationChannels';
-import type { TelegramConnectLink } from '@/features/notification-channel/types';
+import {
+  useTelegramConnectionStatus,
+  useTelegramConnectLink,
+} from '@/features/notification-channel/hooks/useTelegramConnect';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -9,7 +11,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface Props {
   onClose: () => void;
@@ -17,68 +19,43 @@ interface Props {
 }
 
 export default function TelegramConnectDialog({ onClose, onConnected }: Props) {
-  const [link, setLink] = useState<TelegramConnectLink | null>(null);
-  const [expired, setExpired] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const requested = useRef(false);
+  const { data: link, isError, isFetching, refetch } = useTelegramConnectLink();
+  const [expiredAt, setExpiredAt] = useState<string | null>(null);
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
-  const createLink = useCallback(async () => {
-    setLink(null);
-    setExpired(false);
-    setFailed(false);
-    setCopied(false);
-    try {
-      setLink(await notificationChannelsApi.telegramConnect());
-    } catch {
-      setFailed(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (requested.current) return;
-    requested.current = true;
-    void createLink();
-  }, [createLink]);
+  const expired = !!link && expiredAt === link.expires_at;
+  const failed = isError && !isFetching;
+  const { data: connected } = useTelegramConnectionStatus(!!link && !expired);
 
   useEffect(() => {
     if (!link) return;
-    const timeout = window.setTimeout(() => setExpired(true), Date.parse(link.expires_at) - Date.now());
+    const timeout = window.setTimeout(
+      () => setExpiredAt(link.expires_at),
+      Date.parse(link.expires_at) - Date.now(),
+    );
     return () => window.clearTimeout(timeout);
   }, [link]);
 
   useEffect(() => {
-    if (!link || expired) return;
-    const interval = window.setInterval(async () => {
-      try {
-        const channels = await notificationChannelsApi.list();
-        const telegram = channels.find((item) => item.channel === 'TELEGRAM');
-        if (telegram?.telegram_connected) {
-          window.clearInterval(interval);
-          onConnected();
-          onClose();
-        }
-      } catch {
-        return;
-      }
-    }, 3000);
-    return () => window.clearInterval(interval);
-  }, [link, expired, onClose, onConnected]);
+    if (!connected) return;
+    onConnected();
+    onClose();
+  }, [connected, onConnected, onClose]);
 
   const copyLink = async () => {
     if (!link) return;
     try {
       await navigator.clipboard.writeText(link.url);
-      setCopied(true);
+      setCopiedUrl(link.url);
     } catch {
-      setCopied(false);
+      setCopiedUrl(null);
     }
   };
 
   const renderContent = () => {
     if (failed) return <Alert severity="error">Couldn't create a link. Please try again.</Alert>;
+    if (!link || isFetching) return <CircularProgress />;
     if (expired) return <Alert severity="warning">This link has expired.</Alert>;
-    if (!link) return <CircularProgress />;
 
     return (
       <>
@@ -89,7 +66,7 @@ export default function TelegramConnectDialog({ onClose, onConnected }: Props) {
           Open Telegram
         </Button>
         <Button size="small" onClick={copyLink}>
-          {copied ? 'Link copied' : 'Copy link'}
+          {copiedUrl === link.url ? 'Link copied' : 'Copy link'}
         </Button>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <CircularProgress size={14} />
@@ -112,7 +89,7 @@ export default function TelegramConnectDialog({ onClose, onConnected }: Props) {
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
         {(failed || expired) && (
-          <Button variant="contained" onClick={createLink}>
+          <Button variant="contained" onClick={() => refetch()}>
             Get new link
           </Button>
         )}
