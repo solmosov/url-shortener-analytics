@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface NotificationService {
 
     Page<NotificationResponse> getAll(UUID userId, Boolean read, Pageable pageable);
+
+    long getUnreadCount(UUID userId);
 }

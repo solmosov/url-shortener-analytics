@@ -39,4 +39,9 @@ public class NotificationServiceImp implements NotificationService {
                         .readAt(n.getReadAt())
                         .build());
     }
+
+    @Override
+    public long getUnreadCount(UUID userId) {
+        return notificationRepo.countByUserIdAndReadAtIsNull(userId);
+    }
 }
