@@ -8,5 +8,5 @@ import java.util.UUID;
 
 public interface NotificationService {
 
-    Page<NotificationResponse> getAll(UUID userId, Pageable pageable);
+    Page<NotificationResponse> getAll(UUID userId, Boolean read, Pageable pageable);
 }

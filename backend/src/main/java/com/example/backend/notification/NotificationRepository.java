@@ -8,4 +8,8 @@ import java.util.UUID;
 
 public interface NotificationRepository extends JpaRepository<Notification, UUID> {
     Page<Notification> findAllByUserId(UUID userId, Pageable pageable);
+
+    Page<Notification> findAllByUserIdAndReadAtIsNotNull(UUID userId, Pageable pageable);
+
+    Page<Notification> findAllByUserIdAndReadAtIsNull(UUID userId, Pageable pageable);
 }

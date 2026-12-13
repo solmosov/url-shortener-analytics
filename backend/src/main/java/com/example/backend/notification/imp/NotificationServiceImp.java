@@ -1,5 +1,6 @@
 package com.example.backend.notification.imp;
 
+import com.example.backend.notification.Notification;
 import com.example.backend.notification.NotificationRepository;
 import com.example.backend.notification.NotificationService;
 import com.example.backend.notification.dto.response.NotificationResponse;
@@ -17,8 +18,18 @@ public class NotificationServiceImp implements NotificationService {
     private final NotificationRepository notificationRepo;
 
     @Override
-    public Page<NotificationResponse> getAll(UUID userId, Pageable pageable) {
-        return notificationRepo.findAllByUserId(userId, pageable)
+    public Page<NotificationResponse> getAll(UUID userId, Boolean read, Pageable pageable) {
+        Page<Notification> notifications;
+
+        if (read == null) {
+            notifications = notificationRepo.findAllByUserId(userId, pageable);
+        } else if (read) {
+            notifications = notificationRepo.findAllByUserIdAndReadAtIsNotNull(userId, pageable);
+        } else {
+            notifications = notificationRepo.findAllByUserIdAndReadAtIsNull(userId, pageable);
+        }
+
+        return notifications
                 .map(n -> NotificationResponse.builder()
                         .id(n.getId())
                         .title(n.getTitle())
