@@ -28,4 +28,7 @@ public class Notification extends BaseEntity {
 
     @Column(name = "sent_at")
     private Instant sentAt;
+
+    @Column(name = "read_at")
+    private Instant readAt;
 }

@@ -1,0 +1,30 @@
+package com.example.backend.notification.imp;
+
+import com.example.backend.notification.NotificationRepository;
+import com.example.backend.notification.NotificationService;
+import com.example.backend.notification.dto.response.NotificationResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationServiceImp implements NotificationService {
+
+    private final NotificationRepository notificationRepo;
+
+    @Override
+    public Page<NotificationResponse> getAll(UUID userId, Pageable pageable) {
+        return notificationRepo.findAllByUserId(userId, pageable)
+                .map(n -> NotificationResponse.builder()
+                        .id(n.getId())
+                        .title(n.getTitle())
+                        .content(n.getContent())
+                        .sentAt(n.getSentAt())
+                        .createdAt(n.getCreatedAt())
+                        .build());
+    }
+}
