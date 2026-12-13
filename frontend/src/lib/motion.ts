@@ -1,0 +1,1 @@
+export const spring = { type: 'spring', stiffness: 400, damping: 28 } as const;
