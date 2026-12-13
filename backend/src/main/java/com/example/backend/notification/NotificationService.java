@@ -11,4 +11,8 @@ public interface NotificationService {
     Page<NotificationResponse> getAll(UUID userId, Boolean read, Pageable pageable);
 
     long getUnreadCount(UUID userId);
+
+    void markRead(UUID id, UUID userId);
+
+    void markAllRead(UUID userId);
 }

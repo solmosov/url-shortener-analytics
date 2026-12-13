@@ -7,8 +7,12 @@ import com.example.backend.notification.dto.response.NotificationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -41,7 +45,22 @@ public class NotificationServiceImp implements NotificationService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public long getUnreadCount(UUID userId) {
         return notificationRepo.countByUserIdAndReadAtIsNull(userId);
+    }
+
+    @Override
+    @Transactional
+    public void markRead(UUID id, UUID userId) {
+        if (notificationRepo.markRead(id, userId, Instant.now()) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void markAllRead(UUID userId) {
+        notificationRepo.markAllRead(userId, Instant.now());
     }
 }
