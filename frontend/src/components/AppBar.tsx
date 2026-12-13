@@ -1,3 +1,4 @@
+import NotificationBell from '@/features/notifications/components/NotificationBell';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -109,6 +110,7 @@ export default function PrimaryAppBar({ mobileOpen, onMenuClick }: PrimaryAppBar
           </Typography>
 
           <Box sx={{ flexGrow: 1 }} />
+          <NotificationBell />
 
           <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} transition={spring}>
             <IconButton
@@ -139,7 +141,7 @@ export default function PrimaryAppBar({ mobileOpen, onMenuClick }: PrimaryAppBar
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{
-          paper: { sx: { mt: 1, minWidth: 180, borderRadius: 2 } },
+          paper: { sx: { mt: 1, minWidth: 180 } },
           list: {
             component: motion.ul,
             variants: listVariants,
