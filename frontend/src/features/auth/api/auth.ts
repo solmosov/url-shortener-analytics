@@ -16,7 +16,6 @@ export type RegisterPayload = {
 };
 
 export type AuthResponse = {
-  token_type: string;
   access_token: string;
 };
 
@@ -26,9 +25,18 @@ export const authKeys = {
 
 export const authApi = {
   login: (payload: LoginPayload) =>
-    apiRequest<AuthResponse>("/auth/login", { method: "POST", body: payload }),
+    apiRequest<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: payload,
+      auth: false,
+    }),
   register: (payload: RegisterPayload) =>
-    apiRequest<AuthResponse>("/auth/register", { method: "POST", body: payload }),
+    apiRequest<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: payload,
+      auth: false,
+    }),
+  logout: () => apiRequest<null>("/auth/logout", { method: "POST", auth: false }),
   me: () => apiRequest<User>("/users/me"),
 };
 
@@ -63,6 +71,19 @@ export function useRegisterMutation() {
     onSuccess: (data) => {
       login(data.access_token);
       navigate("/", { replace: true });
+    },
+  });
+}
+
+export function useLogoutMutation() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  return useMutation({
+    mutationFn: authApi.logout,
+    onSuccess: () => {
+      logout();
+      navigate("/auth", { replace: true });
     },
   });
 }
