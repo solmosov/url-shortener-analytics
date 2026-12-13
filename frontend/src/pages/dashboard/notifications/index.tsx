@@ -3,7 +3,6 @@ import BrowserChannel from '@/features/notifications/components/BrowserChannel';
 import EmailChannel from '@/features/notifications/components/EmailChannel';
 import EventsSection from '@/features/notifications/components/EventsSection';
 import TelegramChannel from '@/features/notifications/components/TelegramChannel';
-import { useNotificationSettings } from '@/features/notifications/hooks/useNotificationSettings';
 import { useSlowIndicator } from '@/hooks/useSlowIndicator';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
@@ -47,8 +46,7 @@ function isTabValue(value: string | null): value is TabValue {
 }
 
 export default function NotificationsPage() {
-  const { settings, isLoading, error, saveError } = useNotificationSettings();
-  const { activeCount, total } = useNotificationChannels();
+  const { activeCount, total, isLoading, error } = useNotificationChannels();
   const isMutating = useIsMutating() > 0;
   const isSlow = useSlowIndicator(isLoading || isMutating);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,7 +70,7 @@ export default function NotificationsPage() {
             Decide where and when you want to be notified.
           </Typography>
         </Box>
-        {settings && total > 0 && (
+        {!isLoading && total > 0 && (
           <Chip
             variant="outlined"
             color={activeCount > 0 ? 'success' : 'default'}
@@ -82,7 +80,7 @@ export default function NotificationsPage() {
       </Box>
 
       {error && <Alert severity="error">{error.message}</Alert>}
-      {saveError && <Alert severity="error">Could not save your changes. Please try again.</Alert>}
+      {error && <Alert severity="error">{error.message}</Alert>}
       {isSlow && (
         <Alert severity="info" icon={<CircularProgress size={18} color="inherit" />}>
           {isLoading
