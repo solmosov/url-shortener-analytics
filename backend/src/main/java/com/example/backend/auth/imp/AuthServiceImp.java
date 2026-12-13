@@ -4,6 +4,8 @@ import com.example.backend.auth.AuthService;
 import com.example.backend.auth.dto.request.LoginRequest;
 import com.example.backend.auth.dto.request.RegisterRequest;
 import com.example.backend.auth.dto.response.AuthResponse;
+import com.example.backend.auth.dto.response.AuthTokens;
+import com.example.backend.auth.refresh.RefreshTokenService;
 import com.example.backend.role.Role;
 import com.example.backend.role.RoleName;
 import com.example.backend.role.RoleRepository;
@@ -31,9 +33,10 @@ public class AuthServiceImp implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
-    public AuthResponse login(LoginRequest request) {
+    public AuthTokens login(LoginRequest request) {
         final Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.username(),
@@ -47,18 +50,18 @@ public class AuthServiceImp implements AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        String tokenType = "Bearer";
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getUsername());
+        String refreshToken = refreshTokenService.issue(user);
 
-        return AuthResponse.builder()
-                .tokenType(tokenType)
+        return AuthTokens.builder()
                 .accessToken(accessToken)
+                .refreshToken(refreshToken)
                 .build();
     }
 
     @Transactional
     @Override
-    public AuthResponse register(RegisterRequest request) {
+    public AuthTokens register(RegisterRequest request) {
 
         Role defaultRole = roleRepo.findByName(RoleName.USER)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
@@ -72,13 +75,30 @@ public class AuthServiceImp implements AuthService {
 
         var savedUser = userRepo.save(newUser);
 
-        String tokenType = "Bearer";
         String accessToken = jwtService.generateAccessToken(savedUser.getId(), savedUser.getUsername());
+        String refreshToken = refreshTokenService.issue(newUser);
 
-
-        return AuthResponse.builder()
-                .tokenType(tokenType)
+        return AuthTokens.builder()
                 .accessToken(accessToken)
+                .refreshToken(refreshToken)
                 .build();
+    }
+
+    @Override
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public AuthTokens refresh(String refreshToken) {
+        var rotation = refreshTokenService.rotate(refreshToken);
+        return buildTokens(rotation.user(), rotation.refreshToken());
+    }
+
+
+    @Override
+    public void logout(String refreshToken) {
+        refreshTokenService.revoke(refreshToken);
+    }
+
+    private AuthTokens buildTokens(User user, String refreshToken) {
+        String accessToken = jwtService.generateAccessToken(user.getId(), user.getUsername());
+        return new AuthTokens(accessToken, refreshToken);
     }
 }

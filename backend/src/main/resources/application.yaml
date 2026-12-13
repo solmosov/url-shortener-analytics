@@ -69,6 +69,10 @@ app:
     jwt:
       secret-key: ${JWT_SECRET}
       access-token-expiration: 86400000
+      refresh-token-expiration: 604800000
+    cookie:
+      secure: false
+      same-site: Strict
 
 springdoc:
   api-docs:
