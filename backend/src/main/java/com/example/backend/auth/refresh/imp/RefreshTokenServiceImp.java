@@ -7,7 +7,9 @@ import com.example.backend.auth.refresh.dto.Rotation;
 import com.example.backend.user.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -45,13 +47,37 @@ public class RefreshTokenServiceImp implements RefreshTokenService {
 
 
     @Override
-    public Rotation rotate(String refreshToken) {
-        return null;
+    public Rotation rotate(String rawToken) {
+        if (rawToken == null || rawToken.isBlank()) {
+            throw unauthorized();
+        }
+
+        RefreshToken current = refreshTokenRepo.findByTokenHash(hash(rawToken))
+                .orElseThrow(this::unauthorized);
+
+        if (current.isRevoked()) {
+            refreshTokenRepo.revokeAllByUserId(current.getUser().getId());
+            throw unauthorized();
+        }
+
+        if (current.getExpiresAt().isBefore(Instant.now())) {
+            throw unauthorized();
+        }
+
+        current.setRevoked(true);
+        User user = current.getUser();
+
+        return new Rotation(user, issue(user));
     }
 
     @Override
     public void revoke(String rawToken) {
+        if (rawToken == null || rawToken.isBlank()) {
+            return;
+        }
 
+        refreshTokenRepo.findByTokenHash(hash(rawToken))
+                .ifPresent(token -> token.setRevoked(true));
     }
 
     private String hash(String rawToken) {
@@ -61,6 +87,10 @@ public class RefreshTokenServiceImp implements RefreshTokenService {
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);
         }
+    }
+
+    private ResponseStatusException unauthorized() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED);
     }
 
 }
