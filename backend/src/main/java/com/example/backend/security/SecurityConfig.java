@@ -37,7 +37,8 @@ public class SecurityConfig {
             "/v3/api-docs/**",
             "/api-docs/**",
             "/api/v1/push",
-            "/api/v1/push/**"
+            "/api/v1/push/**",
+            "/ws/**"
     );
     private static final String SHORT_CODE_PATH = "/{code:[a-zA-Z0-9]{6,16}}";
 

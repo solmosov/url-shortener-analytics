@@ -63,6 +63,8 @@ spring:
       connect-timeout: 200ms
 app:
   base-url: ${APP_BASE_URL}
+  websocket:
+    origins: http://localhost:5173,http://127.0.0.1:5173
   click:
     hash-secret: ${CLICK_HASH_SECRET}
   security:
@@ -95,3 +97,7 @@ telegram:
 server:
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:native}
+
+logging:
+  level:
+    org.springframework.web.socket: DEBUG

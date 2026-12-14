@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router';
 import PrimaryAppBar from '../components/AppBar';
 import Sidebar from '../components/Sidebar';
+import { useRealtimeAnalytics } from '@/features/realtime/hooks/useRealtimeAnalytics';
 
 export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -15,6 +16,8 @@ export default function DashboardLayout() {
   const { channel: pushChannel } = useChannel('PUSH');
 
   useForegroundPush(Boolean(pushChannel?.enabled));
+
+  useRealtimeAnalytics();
 
   return (
     <Box sx={{ display: 'flex' }}>

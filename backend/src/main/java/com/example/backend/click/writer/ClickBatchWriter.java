@@ -7,7 +7,9 @@ import com.example.backend.click.dto.internal.ClickEvent;
 import com.example.backend.click.factory.ClickFactory;
 import com.example.backend.link.Link;
 import com.example.backend.link.LinkRepository;
+import com.example.backend.realtime.dto.internal.ClicksSavedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,7 @@ public class ClickBatchWriter {
     private final ClickRepository clickRepo;
     private final ClickFactory clickFactory;
     private final ClickCounterService clickCounterService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void write(Map<String, ClickEvent> events) {
@@ -41,12 +44,12 @@ public class ClickBatchWriter {
 
         events.forEach((streamId, event) -> {
             Link link = links.get(event.linkId());
-            if(link == null || saved.contains(streamId)){
+            if (link == null || saved.contains(streamId)) {
                 return;
             }
 
             Click click = clickFactory.create(link, event.context());
-            if(click.isBot()){
+            if (click.isBot()) {
                 return;
             }
 
@@ -59,5 +62,9 @@ public class ClickBatchWriter {
 
         clickRepo.saveAll(clicks);
         counts.forEach((linkId, delta) -> clickCounterService.registerClick(owners.get(linkId), linkId, delta));
+
+        if (!owners.isEmpty()) {
+            eventPublisher.publishEvent(new ClicksSavedEvent(Set.copyOf(owners.values())));
+        }
     }
 }
