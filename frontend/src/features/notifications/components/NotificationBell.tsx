@@ -21,6 +21,7 @@ import {
   useUnreadCountQuery,
   type NotificationFilter,
 } from '../api/notification';
+import { useNotificationSync } from '../hooks/useNotificationSync';
 import NotificationItem from './NotificationItem';
 
 const tabs: { value: NotificationFilter; label: string; empty: string }[] = [
@@ -38,6 +39,9 @@ export default function NotificationBell() {
   const { data: unread } = useUnreadCountQuery();
   const markRead = useMarkReadMutation();
   const markAllRead = useMarkAllReadMutation();
+  useNotificationSync();
+
+
 
   const items = data?.pages.flatMap((page) => page.content) ?? [];
   const unreadCount = unread?.count ?? 0;

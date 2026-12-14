@@ -15,4 +15,14 @@ firebase.initializeApp({
   measurementId: "G-J8DJKZJYJ4",
 });
 
-firebase.messaging();
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage(() =>
+  self.clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((clients) =>
+      clients.forEach((client) =>
+        client.postMessage({ type: "NEW_NOTIFICATION" }),
+      ),
+    ),
+);
