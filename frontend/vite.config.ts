@@ -3,7 +3,8 @@ import path from 'path'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? "/app/" : "/",
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     // apply: 'serve',
@@ -23,4 +24,4 @@ export default defineConfig({
   optimizeDeps: {
     include: ['@mui/material', '@emotion/react', '@emotion/styled'],
   },
-})
+}))
