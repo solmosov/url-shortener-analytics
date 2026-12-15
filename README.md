@@ -4,6 +4,48 @@ A self-hosted URL shortener with a real-time analytics dashboard. Every click is
 
 ![Dashboard demo](docs/demo.gif)
 
+## Screenshots
+
+<details>
+<summary><b>Dashboard</b></summary>
+<br>
+<img src="docs/screenshots/dashboard.png" alt="Dashboard" width="800">
+</details>
+
+<details>
+<summary><b>Analytics</b></summary>
+<br>
+<img src="docs/screenshots/analytics.png" alt="Analytics" width="800">
+</details>
+
+<details>
+<summary><b>Links</b></summary>
+<br>
+<img src="docs/screenshots/links.png" alt="Links" width="800">
+</details>
+
+<details>
+<summary><b>QR Codes</b></summary>
+<br>
+<img src="docs/screenshots/qr-codes.png" alt="QR Codes" width="800">
+</details>
+
+<details>
+<summary><b>Notifications</b></summary>
+<br>
+<img src="docs/screenshots/notifications.png" alt="Notifications" width="800">
+<br><br>
+<img src="docs/screenshots/notifications-events.png" alt="Notification Events" width="800">
+</details>
+
+<details>
+<summary><b>Settings</b></summary>
+<br>
+<img src="docs/screenshots/settings.png" alt="Settings" width="800">
+<br><br>
+<img src="docs/screenshots/settings-appearance.png" alt="Appearance" width="800">
+</details>
+
 ## Highlights
 
 - **Fast redirects**: link lookups are served from Redis; click recording never blocks the redirect.
@@ -13,7 +55,6 @@ A self-hosted URL shortener with a real-time analytics dashboard. Every click is
 - **Multi-channel notifications**: link expiring / expired and click milestone alerts via Browser Push (Firebase), Telegram bot and Email, with per-event preferences.
 - **Auth**: JWT access tokens with rotating refresh tokens stored in HttpOnly cookies.
 - **QR codes** for every short link.
-- **Dark / Light theme** and per-user preferences.
 
 ## Tech Stack
 
