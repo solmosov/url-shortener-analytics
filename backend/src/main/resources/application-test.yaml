@@ -1,0 +1,59 @@
+spring:
+  datasource:
+    url: ${TEST_DATASOURCE_URL:jdbc:postgresql://localhost:5432/backend_test}
+    username: ${TEST_POSTGRES_USER:postgres}
+    password: ${TEST_POSTGRES_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: app
+    password: app
+    listener:
+      simple:
+        auto-startup: false
+
+  mail:
+    host: localhost
+    port: 1025
+    username: test@example.com
+    password: test
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+            required: false
+
+  data:
+    redis:
+      host: localhost
+
+app:
+  base-url: http://localhost:8080
+  websocket:
+    origins: http://localhost:5173
+  click:
+    hash-secret: test-click-hash-secret
+  security:
+    jwt:
+      secret-key: dGVzdC1vbmx5LWp3dC1zZWNyZXQta2V5LWZvci1pbnRlZ3JhdGlvbi10ZXN0cy0xMjM0NTY3ODkw
+    cookie:
+      secure: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+telegram:
+  bot:
+    username: test_bot
+    token: "000000:test-token"

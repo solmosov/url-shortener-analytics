@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/backend}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:locahost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:app}
+    password: ${RABBITMQ_PASSWORD:app}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  websocket:
+    origins: http://localhost:5173,http://127.0.0.1:5173
+  security:
+    cookie:
+      secure: false
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
