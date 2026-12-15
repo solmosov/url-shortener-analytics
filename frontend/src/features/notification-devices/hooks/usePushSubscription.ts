@@ -1,16 +1,8 @@
-import { getSupportedMessaging } from '@/lib/firebase';
+import { getSupportedMessaging, registerMessagingServiceWorker } from '@/lib/firebase';
 import { useMutation } from '@tanstack/react-query';
 import { deleteToken, getToken, onMessage, type Messaging } from 'firebase/messaging';
 import { useEffect } from 'react';
 import { notificationDevicesApi } from '../api/notificationDevices';
-
-const SW_PATH = '/firebase-messaging-sw.js';
-
-const registerServiceWorker = async () => {
-  const registration = await navigator.serviceWorker.register(SW_PATH);
-  await navigator.serviceWorker.ready;
-  return registration;
-};
 
 const getPushToken = (messaging: Messaging, registration: ServiceWorkerRegistration) =>
   getToken(messaging, {
@@ -22,7 +14,7 @@ const enablePush = async () => {
   const messaging = await getSupportedMessaging();
   if (!messaging) throw new Error('Push notifications are not supported in this browser.');
 
-  const registration = await registerServiceWorker();
+  const registration = await registerMessagingServiceWorker();
   const token = await getPushToken(messaging, registration);
   if (!token) throw new Error('Could not get a push token.');
 
@@ -33,11 +25,10 @@ const disablePush = async () => {
   const messaging = await getSupportedMessaging();
   if (!messaging) return;
 
-  const registration = await navigator.serviceWorker.getRegistration(SW_PATH);
-  if (registration) {
-    const token = await getPushToken(messaging, registration);
-    if (token) await notificationDevicesApi.unregisterPushToken(token);
-  }
+  const registration = await registerMessagingServiceWorker();
+  const token = await getPushToken(messaging, registration);
+  if (token) await notificationDevicesApi.unregisterPushToken(token);
+
   await deleteToken(messaging);
 };
 
