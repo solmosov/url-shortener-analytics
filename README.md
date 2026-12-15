@@ -2,7 +2,7 @@
 
 A self-hosted URL shortener with a real-time analytics dashboard. Every click is captured asynchronously, enriched (browser, OS, device, traffic source) and streamed live to the UI over WebSocket, so redirects stay fast no matter how much traffic a link gets.
 
-<!-- Add a dashboard screenshot or GIF here: docs/dashboard.png -->
+![Dashboard demo](docs/demo.gif)
 
 ## Highlights
 
@@ -48,7 +48,7 @@ flowchart LR
 **Estimated time for the first run: about 5–10 minutes** (image pulls and the backend build dominate; later runs take under a minute).
 
 ```bash
-git clone https://github.com/<your-username>/url-shortener-analytics.git
+git clone https://github.com/solmosov/url-shortener-analytics.git
 cd url-shortener-analytics
 cp .env.example .env
 ```
